@@ -1,0 +1,1829 @@
+{
+ "objects": {
+  "Line": {
+   "name": "Line",
+   "purpose": "The **Line** represents a public transport service line within a ServiceFrame. It is a core organizational entity that groups together related routes and journeys providing the same public transport service (e.g., \"Bus Line 5\" or \"Train Line 101\"). A Line identifies the operator, provides visual presentation properties (colors), and serves as the container for route patterns and scheduled journeys.",
+   "notes": "### 5a. Consistency Rules\n- A Line should have a unique Name within the scope of its Operator to avoid confusion in system references.\n- The OperatorRef must be defined in ResourceFrame/organisations before the Line is referenced by Routes, JourneyPatterns, or ServiceJourneys.\n- The Line @id is used as a trigger mechanism for fare products \u2014 sales systems use it to determine which products are valid for a given journey. Producers must ensure Line IDs are stable and consistent across deliveries.\n- Presentation colors (Colour and TextColour) should be consistent across all visual touchpoints (websites, signage, information systems) to reinforce brand identity.\n<!-- PROPOSAL: Document TransportSubmode as a product filtering mechanism. Non-departure-specific products (e.g. monthly tickets) may be filtered to the line with the highest frequency when multiple lines of different submodes serve ",
+   "doc": "objects/Line/Description_Line.md",
+   "examples": [
+    {
+     "file": "objects/Line/Example_Line_NP.xml",
+     "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<PublicationDelivery xmlns=\"http://www.netex.org.uk/netex\" version=\"2.0\">\n  <PublicationTimestamp>2026-03-17T12:00:00Z</PublicationTimestamp>\n  <ParticipantRef>NP</ParticipantRef>\n  <dataObjects>\n    <ServiceFrame id=\"NP:ServiceFrame:lines:1\" version=\"1\">\n      <lines>\n        <Line id=\"NP:Line:100\" version=\"1\">\n          <Name>Arendal-Kristiansand</Name>\n          <TransportMode>bus</TransportMode>\n          <TransportSubmode>\n            <BusSubmode>regionalBus</BusSubmode>\n          </TransportSubmode>\n          <PublicCode>100</PublicCode>\n          <PrivateCode>100</PrivateCode>\n          <OperatorRef ref=\"NP:Operator:923\"/>\n          <RepresentedByGroupRef ref=\"NP:Network:AKTNett\"/>\n          <Presentation>\n            <Colour>000000</Colour>\n            <TextColour>FFFF00</TextColour>\n          </Presentation>\n        </Line>\n      </lines>\n    </ServiceFrame>\n  </dataObjects>\n</PublicationDelivery>\n"
+    }
+   ],
+   "xsd": "xsd/netex_part_1/part1_networkDescription/netex_line_version.xsd",
+   "transmodel": "https://w3id.org/transmodel/xmi/EAID_0BB5000E_3A96_4422_9771_334B869B4ABA",
+   "siri": {
+    "services": [
+     "SIRI_ET",
+     "SIRI_SX",
+     "SIRI_VM",
+     "SIRI_FM"
+    ],
+    "via": "Via LineRef in EstimatedVehicleJourney, MonitoredVehicleJourney, AffectedLine, FacilityLocation"
+   },
+   "nordicScope": "NP",
+   "members": [
+    [
+     "@id",
+     "1..1"
+    ],
+    [
+     "@version",
+     "1..1"
+    ],
+    [
+     "Name",
+     "1..1"
+    ],
+    [
+     "TransportMode",
+     "1..1"
+    ],
+    [
+     "TransportSubmode",
+     "0..1"
+    ],
+    [
+     "BusSubmode",
+     "0..1"
+    ],
+    [
+     "OperatorRef/@ref",
+     "1..1"
+    ],
+    [
+     "PublicCode",
+     "0..1"
+    ],
+    [
+     "PrivateCode",
+     "0..1"
+    ],
+    [
+     "RepresentedByGroupRef/@ref",
+     "0..1"
+    ],
+    [
+     "Monitored",
+     "0..1"
+    ],
+    [
+     "Colour",
+     "0..1"
+    ],
+    [
+     "TextColour",
+     "0..1"
+    ]
+   ],
+   "frames": [
+    "ServiceFrame"
+   ]
+  },
+  "Route": {
+   "name": "Route",
+   "purpose": "The **Route** represents the logical geographic path definition for a Line with a specific direction. It defines the canonical sequence of scheduled stops that a line follows, serving as the authoritative reference for all JourneyPattern variants and ServiceJourney instances. By separating logical routing (Route) from operational variation (JourneyPattern) and specific departures (ServiceJourney), NeTEx enables flexible modeling of complex transport networks while maintaining data consistency.",
+   "notes": "### 5a. Consistency Rules\n- A Route should be **unique within a Line** and represent a single, coherent path; do not mix bidirectional flows or conflicting sequences.\n- **DirectionType should match actual geographic direction** \u2013 Use inbound/outbound for radial networks, or clockwise/counterclockwise for circular routes; consistency aids passenger understanding.\n- **PointsInSequence order must match geographic reality** \u2013 The @order attributes must reflect actual stop sequence along the route; reverse ordering or gaps create confusion.\n- **All ScheduledStopPoint references must resolve** \u2013 Every PointOnRoute must reference a valid ScheduledStopPoint defined in the same ServiceFrame; broken references break journey planning.\n\n### 5b. Validation Requirements\n- **Name is mandatory** \u2013 Every Route must have a clear, descriptive Name.\n- **LineRef is mandatory** \u2013 Route must reference exactly ",
+   "doc": "objects/Route/Description_Route.md",
+   "examples": [
+    {
+     "file": "objects/Route/Example_Route_NP.xml",
+     "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<PublicationDelivery xmlns=\"http://www.netex.org.uk/netex\" version=\"2.0\">\n  <PublicationTimestamp>2026-03-17T12:00:00Z</PublicationTimestamp>\n  <ParticipantRef>NP</ParticipantRef>\n  <dataObjects>\n    <ServiceFrame id=\"NP:ServiceFrame:routes:1\" version=\"1\">\n      <routes>\n        <Route id=\"NP:Route:49747_1\" version=\"1\">\n          <Name>Arendal bussterminal -&gt; Kristiansand rutebilstasjon</Name>\n          <ShortName>Arendal -&gt; Kristiansand</ShortName>\n          <LineRef ref=\"NP:Line:100\"/>\n          <DirectionType>outbound</DirectionType>\n          <pointsInSequence>\n            <PointOnRoute order=\"1\" version=\"1\" id=\"NP:PointOnRoute:3555907\">\n              <RoutePointRef ref=\"NP:RoutePoint:9060006_1\"/>\n            </PointOnRoute>\n            <PointOnRoute order=\"2\" version=\"1\" id=\"NP:PointOnRoute:3555908\">\n              <RoutePointRef ref=\"NP:RoutePoint:10013457_1\"/>\n            </PointOnRoute>\n          </pointsInSequence>\n        </Route>\n      </routes>\n    </ServiceFrame>\n  </dataObjects>\n</PublicationDelivery>\n"
+    }
+   ],
+   "xsd": "xsd/netex_part_1/part1_networkDescription/netex_route_version.xsd",
+   "transmodel": "https://w3id.org/transmodel/xmi/EAID_24476127_618B_4bd7_B6DA_94F9849E98A7",
+   "siri": {
+    "services": [
+     "SIRI_ET",
+     "SIRI_SX"
+    ],
+    "via": "Via RouteRef in EstimatedVehicleJourney (mandatory for replacements), AffectedRoute"
+   },
+   "nordicScope": "NP",
+   "members": [
+    [
+     "@id",
+     "1..1"
+    ],
+    [
+     "@version",
+     "1..1"
+    ],
+    [
+     "Name",
+     "1..1"
+    ],
+    [
+     "ShortName",
+     "0..1"
+    ],
+    [
+     "LineRef/@ref",
+     "1..1"
+    ],
+    [
+     "DirectionType",
+     "0..1"
+    ],
+    [
+     "@order",
+     "1..1"
+    ],
+    [
+     "RoutePointRef/@ref",
+     "0..1"
+    ]
+   ],
+   "frames": [
+    "ServiceFrame"
+   ]
+  },
+  "JourneyPattern": {
+   "name": "JourneyPattern",
+   "purpose": "A **JourneyPattern** defines the ordered sequence of scheduled stop points that a transport service follows for a specific variant of a Route. It specifies which stops are served and in what order, serving as the authoritative stop sequence referenced by ServiceJourneys. Multiple JourneyPatterns can exist for the same Route to represent operational variants (e.g., short-run vs. full-run, or detours).",
+   "notes": "### 5a. Consistency Rules\n\n- A JourneyPattern must reference exactly one Route via RouteRef.\n- All ScheduledStopPointRef entries must reference valid ScheduledStopPoints that belong to the same Route.\n- The @order attributes must start at 1 and increment by 1 without gaps.\n\n### 5b. Validation Requirements\n\n- **RouteRef is mandatory** \u2014 a JourneyPattern without a Route reference is invalid.\n- **pointsInSequence must contain at least one StopPointInJourneyPattern** \u2014 empty patterns are invalid.\n- **@order values must be sequential integers** \u2014 starting from 1 with no duplicates or gaps.\n- **@id and @version are mandatory** \u2014 follow codespace conventions (e.g., `NP:JourneyPattern:JP_10_out`).\n\n### 5c. Common Pitfalls\n\n> [!WARNING]\n> - **JourneyPattern vs. Route confusion**: Route defines the logical geographic path; JourneyPattern defines which stops on that path are actually served in a sp",
+   "doc": "objects/JourneyPattern/Description_JourneyPattern.md",
+   "examples": [
+    {
+     "file": "objects/JourneyPattern/Example_JourneyPattern_NP.xml",
+     "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<PublicationDelivery xmlns=\"http://www.netex.org.uk/netex\" version=\"2.0\">\n  <PublicationTimestamp>2026-03-17T12:00:00Z</PublicationTimestamp>\n  <ParticipantRef>NP</ParticipantRef>\n  <dataObjects>\n    <ServiceFrame id=\"NP:ServiceFrame:jp:1\" version=\"1\">\n      <journeyPatterns>\n        <JourneyPattern id=\"NP:JourneyPattern:81648_1\" version=\"1\">\n          <Name>Arendal bussterminal -&gt; Kristiansand rutebilstasjon</Name>\n          <RouteRef ref=\"NP:Route:49747_1\"/>\n          <pointsInSequence>\n            <StopPointInJourneyPattern order=\"1\" version=\"1\" id=\"NP:StopPointInJourneyPattern:81648_1_1\">\n              <ScheduledStopPointRef ref=\"NP:ScheduledStopPoint:9060006_1\"/>\n              <ForAlighting>false</ForAlighting>\n              <DestinationDisplayRef ref=\"NP:DestinationDisplay:3950001_1\"/>\n            </StopPointInJourneyPattern>\n            <StopPointInJourneyPattern order=\"2\" version=\"1\" id=\"NP:StopPointInJourneyPattern:81648_2_1\">\n              <ScheduledStopPointRef ref=\"NP:ScheduledStopPoint:9060007_1\"/>\n            </StopPointInJourneyPattern>\n            <StopPointInJourneyPattern order=\"3\" version=\"1\" id=\"NP:StopPointInJourneyPattern:81648_3_1\">\n              <ScheduledStopPointRef ref=\"NP:ScheduledStopPoint:10013457_1\"/>\n              <ForBoarding>false</ForBoarding>\n            </StopPointInJourneyPattern>\n          </pointsInSequence>\n          <linksInSequence>\n            <ServiceLinkInJourneyPattern order=\"1\" version=\"1\" id=\"NP:ServiceLinkInJourneyPattern:3556197\">\n              <ServiceLinkRef ref=\"NP:ServiceLink:2645_1\"/>\n            </ServiceLinkInJourneyPattern>\n            <ServiceLinkInJourneyPattern order=\"2\" version=\"1\" id=\"NP:ServiceLinkInJourneyPattern:3556198\">\n              <ServiceLinkRef ref=\"NP:ServiceLink:2646_1\"/>\n            </ServiceLinkInJourneyPattern>\n          </linksInSequence>\n        </JourneyPattern>\n      </journeyPatterns>\n    </ServiceFrame>\n  </dataObjects>\n</PublicationDelivery>\n"
+    }
+   ],
+   "xsd": "xsd/netex_part_1/part1_tacticalPlanning/netex_journeyPattern_version.xsd",
+   "transmodel": "https://w3id.org/transmodel/xmi/EAID_1ED0E8B3_FFD5_44e8_833B_AF43A811871A",
+   "siri": {
+    "services": [
+     "SIRI_ET"
+    ],
+    "via": "Via JourneyPatternRef in EstimatedVehicleJourney"
+   },
+   "nordicScope": "NP",
+   "members": [
+    [
+     "@id",
+     "1..1"
+    ],
+    [
+     "@version",
+     "1..1"
+    ],
+    [
+     "Name",
+     "0..1"
+    ],
+    [
+     "RouteRef/@ref",
+     "1..1"
+    ],
+    [
+     "StopPointInJourneyPattern/@id",
+     "1..1"
+    ],
+    [
+     "StopPointInJourneyPattern/@version",
+     "1..1"
+    ],
+    [
+     "StopPointInJourneyPattern/@order",
+     "1..1"
+    ],
+    [
+     "ScheduledStopPointRef/@ref",
+     "1..1"
+    ],
+    [
+     "ForAlighting",
+     "0..1"
+    ],
+    [
+     "ForBoarding",
+     "0..1"
+    ],
+    [
+     "DestinationDisplayRef/@ref",
+     "0..1"
+    ],
+    [
+     "RequestMethod",
+     "0..1"
+    ],
+    [
+     "ChangeOfDestinationDisplay",
+     "0..1"
+    ],
+    [
+     "StopUse",
+     "0..1"
+    ],
+    [
+     "noticeAssignments",
+     "0..1"
+    ],
+    [
+     "NoticeAssignment/@id",
+     "1..1"
+    ],
+    [
+     "NoticeAssignment/@version",
+     "1..1"
+    ],
+    [
+     "NoticeAssignment/@order",
+     "1..1"
+    ],
+    [
+     "NoticeRef/@ref",
+     "1..1"
+    ],
+    [
+     "BookingArrangements",
+     "0..1"
+    ],
+    [
+     "BookingAccess",
+     "0..1"
+    ],
+    [
+     "BookWhen",
+     "0..1"
+    ],
+    [
+     "LatestBookingTime",
+     "0..1"
+    ],
+    [
+     "MinimumBookingPeriod",
+     "0..1"
+    ],
+    [
+     "BookingUrl",
+     "0..1"
+    ],
+    [
+     "BookingNote",
+     "0..1"
+    ],
+    [
+     "BookingMethod",
+     "0..n"
+    ],
+    [
+     "linksInSequence",
+     "0..1"
+    ],
+    [
+     "ServiceLinkInJourneyPattern/@id",
+     "1..1"
+    ],
+    [
+     "ServiceLinkInJourneyPattern/@version",
+     "1..1"
+    ],
+    [
+     "ServiceLinkInJourneyPattern/@order",
+     "1..1"
+    ],
+    [
+     "ServiceLinkRef/@ref",
+     "1..1"
+    ]
+   ],
+   "frames": [
+    "ServiceFrame"
+   ]
+  },
+  "ScheduledStopPoint": {
+   "name": "ScheduledStopPoint",
+   "purpose": "A **ScheduledStopPoint** represents a logical stopping point in the timetable, used by JourneyPatterns and ServiceJourneys to define where vehicles stop. It is an abstract planning concept, distinct from physical infrastructure \u2014 the link to a physical platform (Quay) within a StopPlace is established through PassengerStopAssignment.",
+   "notes": "### 5a. Consistency Rules\n\n- A ScheduledStopPoint must be defined in the ServiceFrame before being referenced by StopPointInJourneyPattern elements.\n- Each ScheduledStopPoint used in timetables should have a corresponding PassengerStopAssignment linking it to an existing Quay.\n\n### 5b. Validation Requirements\n\n- **@id and @version are mandatory** \u2014 must follow codespace conventions (e.g., `NP:ScheduledStopPoint:1001`).\n- **PassengerStopAssignment should exist** for every ScheduledStopPoint used in operational timetables; missing assignments prevent physical stop resolution.\n\n### 5c. Common Pitfalls\n\n> [!WARNING]\n> - **Confusing ScheduledStopPoint with Quay/StopPlace**: ScheduledStopPoint is a logical planning concept; Quay and StopPlace are physical infrastructure. The two are linked via PassengerStopAssignment.\n> - **Missing PassengerStopAssignment**: A ScheduledStopPoint without a corr",
+   "doc": "objects/ScheduledStopPoint/Description_ScheduledStopPoint.md",
+   "examples": [
+    {
+     "file": "objects/ScheduledStopPoint/Example_ScheduledStopPoint_NP.xml",
+     "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<PublicationDelivery xmlns=\"http://www.netex.org.uk/netex\" version=\"2.0\">\n  <PublicationTimestamp>2026-03-17T12:00:00Z</PublicationTimestamp>\n  <ParticipantRef>NP</ParticipantRef>\n  <dataObjects>\n    <ServiceFrame id=\"NSR:ServiceFrame:ssp:1\" version=\"1\">\n      <scheduledStopPoints>\n        <ScheduledStopPoint id=\"NSR:ScheduledStopPoint:S59977\" version=\"1\">\n          <ValidBetween>\n            <FromDate>2026-01-15T10:22:00.000</FromDate>\n          </ValidBetween>\n          <Name>Oslo S</Name>\n        </ScheduledStopPoint>\n        <ScheduledStopPoint id=\"NP:ScheduledStopPoint:9060006_1\" version=\"1\"/>\n      </scheduledStopPoints>\n    </ServiceFrame>\n  </dataObjects>\n</PublicationDelivery>\n"
+    }
+   ],
+   "xsd": "xsd/netex_part_1/part1_tacticalPlanning/netex_servicePattern_version.xsd",
+   "transmodel": "https://w3id.org/transmodel/xmi/EAID_9B14477D_EA87_43df_ABA9_8ED405FC852A",
+   "nordicScope": "NP",
+   "members": [
+    [
+     "@id",
+     "1..1"
+    ],
+    [
+     "@version",
+     "1..1"
+    ],
+    [
+     "Name",
+     "0..1"
+    ],
+    [
+     "ValidBetween",
+     "0..1"
+    ],
+    [
+     "FromDate",
+     "0..1"
+    ]
+   ],
+   "frames": [
+    "ServiceFrame"
+   ]
+  },
+  "PassengerStopAssignment": {
+   "name": "PassengerStopAssignment",
+   "purpose": "A **PassengerStopAssignment** links a logical ScheduledStopPoint to a physical Quay within a StopPlace, bridging the gap between timetable planning and physical infrastructure. It determines which platform passengers should use for a given stop, and can be overridden for specific dated journeys to handle operational changes such as platform reassignments.",
+   "notes": "### 5a. Consistency Rules\n\n- The referenced QuayRef must belong to the referenced StopPlaceRef (if provided), or to a StopPlace that logically contains it.\n- All references must resolve to objects within the same dataset or an externally referenced frame.\n\n### 5b. Validation Requirements\n\n- **ScheduledStopPointRef and QuayRef are both mandatory** \u2014 every assignment must link a logical stop to a physical platform.\n- **@id and @version are mandatory** \u2014 follow codespace conventions (e.g., `NP:PassengerStopAssignment:1001`).\n\n### 5c. Common Pitfalls\n\n> [!WARNING]\n> - **Missing assignments**: A ScheduledStopPoint without a PassengerStopAssignment cannot be resolved to a physical platform, breaking journey planning and passenger information.\n> - **QuayRef not belonging to StopPlaceRef**: If both are specified, the Quay must be contained within the referenced StopPlace; mismatches create data ",
+   "doc": "objects/PassengerStopAssignment/Description_PassengerStopAssignment.md",
+   "examples": [
+    {
+     "file": "objects/PassengerStopAssignment/Example_PassengerStopAssignment_NP.xml",
+     "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<PublicationDelivery xmlns=\"http://www.netex.org.uk/netex\" version=\"2.0\">\n  <PublicationTimestamp>2026-03-17T12:00:00Z</PublicationTimestamp>\n  <ParticipantRef>NP</ParticipantRef>\n  <dataObjects>\n    <ServiceFrame id=\"NSR:ServiceFrame:psa:1\" version=\"1\">\n      <stopAssignments>\n        <PassengerStopAssignment order=\"1\" version=\"1\" id=\"NSR:PassengerStopAssignment:PS59977\">\n          <ValidBetween>\n            <FromDate>2026-01-15T10:22:00.000</FromDate>\n          </ValidBetween>\n          <ScheduledStopPointRef ref=\"NSR:ScheduledStopPoint:S59977\" versionRef=\"1\"/>\n          <StopPlaceRef ref=\"NSR:StopPlace:59977\"/>\n        </PassengerStopAssignment>\n        <PassengerStopAssignment order=\"2\" version=\"1\" id=\"NP:PassengerStopAssignment:10176612_1\">\n          <ScheduledStopPointRef ref=\"NP:ScheduledStopPoint:10176612_1\"/>\n          <QuayRef ref=\"NSR:Quay:43750\"/>\n        </PassengerStopAssignment>\n      </stopAssignments>\n    </ServiceFrame>\n  </dataObjects>\n</PublicationDelivery>\n"
+    }
+   ],
+   "xsd": "xsd/netex_part_1/part1_tacticalPlanning/netex_stopAssignment_version.xsd",
+   "transmodel": "https://w3id.org/transmodel/xmi/EAID_DE20679A_FBDE_4f45_92D1_15BD07F20FBF",
+   "nordicScope": "NP",
+   "members": [
+    [
+     "@id",
+     "1..1"
+    ],
+    [
+     "@version",
+     "1..1"
+    ],
+    [
+     "@order",
+     "1..1"
+    ],
+    [
+     "ScheduledStopPointRef/@ref",
+     "1..1"
+    ],
+    [
+     "StopPlaceRef/@ref",
+     "0..1"
+    ],
+    [
+     "QuayRef/@ref",
+     "1..1"
+    ],
+    [
+     "ValidBetween",
+     "0..1"
+    ],
+    [
+     "FromDate",
+     "0..1"
+    ]
+   ],
+   "frames": [
+    "ServiceFrame"
+   ]
+  },
+  "ServiceJourney": {
+   "name": "ServiceJourney",
+   "purpose": "A **ServiceJourney** represents a planned trip in the timetable operating on a recurring schedule. It defines the stop sequence via reference to a JourneyPattern, includes scheduled passing times, and specifies operational details such as operator and days of operation. Unlike DatedServiceJourney, which represents a concrete instance on a specific date, ServiceJourney is the reusable template used across multiple dates via DayType definitions.",
+   "notes": "- **Template vs. Instance:** ServiceJourney is the template; DatedServiceJourney represents concrete daily instances.\n- **Consistency:** A ServiceJourney must reference exactly one JourneyPattern. The pattern's stop sequence is authoritative.\n- **Stop Times:** Each stop in the referenced JourneyPattern must have exactly one TimetabledPassingTime entry with ArrivalTime and/or DepartureTime.\n- **Day Governance:** DayType references control on which days the journey operates; per-date deviations belong to DatedServiceJourney.\n- **Validation:** Ensure journeyPatternRef, lineRef, and operatorRef are consistent and reference existing objects.",
+   "doc": "objects/ServiceJourney/Description_ServiceJourney.md",
+   "examples": [
+    {
+     "file": "objects/ServiceJourney/Example_ServiceJourney_NP.xml",
+     "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<PublicationDelivery xmlns=\"http://www.netex.org.uk/netex\" version=\"2.0\">\n  <PublicationTimestamp>2026-03-17T12:00:00Z</PublicationTimestamp>\n  <ParticipantRef>NP</ParticipantRef>\n  <dataObjects>\n    <TimetableFrame id=\"NP:TimetableFrame:sj:1\" version=\"1\">\n      <vehicleJourneys>\n        <ServiceJourney id=\"NP:ServiceJourney:15044_371\" version=\"1\">\n          <Name>Arendal bussterminal -&gt; Kristiansand rutebilstasjon</Name>\n          <PrivateCode>371</PrivateCode>\n          <dayTypes>\n            <DayTypeRef ref=\"NP:DayType:9_1\"/>\n          </dayTypes>\n          <JourneyPatternRef ref=\"NP:JourneyPattern:81648_1\"/>\n          <OperatorRef ref=\"NP:Operator:923\"/>\n          <LineRef ref=\"NP:Line:100\"/>\n          <passingTimes>\n            <TimetabledPassingTime version=\"1\" id=\"NP:TimetabledPassingTime:1001\">\n              <StopPointInJourneyPatternRef ref=\"NP:StopPointInJourneyPattern:81648_1_1\"/>\n              <DepartureTime>08:30:00</DepartureTime>\n            </TimetabledPassingTime>\n            <TimetabledPassingTime version=\"1\" id=\"NP:TimetabledPassingTime:1002\">\n              <StopPointInJourneyPatternRef ref=\"NP:StopPointInJourneyPattern:81648_2_1\"/>\n              <ArrivalTime>09:15:00</ArrivalTime>\n              <DepartureTime>09:17:00</DepartureTime>\n            </TimetabledPassingTime>\n            <TimetabledPassingTime version=\"1\" id=\"NP:TimetabledPassingTime:1003\">\n              <StopPointInJourneyPatternRef ref=\"NP:StopPointInJourneyPattern:81648_3_1\"/>\n              <ArrivalTime>10:00:00</ArrivalTime>\n            </TimetabledPassingTime>\n          </passingTimes>\n        </ServiceJourney>\n      </vehicleJourneys>\n    </TimetableFrame>\n  </dataObjects>\n</PublicationDelivery>\n"
+    }
+   ],
+   "xsd": "xsd/netex_part_2/part2_journeyTimes/netex_serviceJourney_version.xsd",
+   "transmodel": "https://w3id.org/transmodel/xmi/EAID_53AB374C_377E_4517_9AFF_5C52FDE8D4BE",
+   "siri": {
+    "services": [
+     "SIRI_ET",
+     "SIRI_VM",
+     "SIRI_SX"
+    ],
+    "via": "Via FramedVehicleJourneyRef / DatedVehicleJourneyRef"
+   },
+   "nordicScope": "NP",
+   "members": [
+    [
+     "@id",
+     "1..1"
+    ],
+    [
+     "@version",
+     "1..1"
+    ],
+    [
+     "Name",
+     "0..1"
+    ],
+    [
+     "PrivateCode",
+     "0..1"
+    ],
+    [
+     "DayTypeRef/@ref",
+     "0..n"
+    ],
+    [
+     "JourneyPatternRef/@ref",
+     "1..1"
+    ],
+    [
+     "OperatorRef/@ref",
+     "0..1"
+    ],
+    [
+     "LineRef/@ref",
+     "0..1"
+    ],
+    [
+     "TimetabledPassingTime",
+     "1..n"
+    ],
+    [
+     "TimetabledPassingTime/@id",
+     "0..1"
+    ],
+    [
+     "StopPointInJourneyPatternRef/@ref",
+     "1..1"
+    ],
+    [
+     "ArrivalTime",
+     "0..1"
+    ],
+    [
+     "DepartureTime",
+     "0..1"
+    ]
+   ],
+   "frames": [
+    "TimetableFrame"
+   ]
+  },
+  "DayType": {
+   "name": "DayType",
+   "purpose": "A **DayType** represents a classification of days on which a specific set of transport services operates. It groups calendar days with shared operational characteristics (e.g., weekdays, weekends, holidays) into reusable categories, allowing ServiceJourneys to define their operating days without referencing individual calendar dates. The link between DayType and specific calendar dates is established through DayTypeAssignment and OperatingPeriod.",
+   "notes": "### 5a. Consistency Rules\n\n- A DayType must be defined in a ServiceCalendarFrame before being referenced by any ServiceJourney.\n- DayType alone does not specify calendar dates \u2014 it requires DayTypeAssignment to be linked to actual dates or OperatingPeriods.\n\n### 5b. Validation Requirements\n\n- **Name is mandatory** \u2014 every DayType must have a descriptive Name element.\n- **@id must follow codespace conventions** \u2014 e.g., `ENT:DayType:WEEKDAYS:1`.\n- **No duplicate DayType IDs** within the same dataset.\n\n### 5c. Common Pitfalls\n\n> [!WARNING]\n> - **DayType without DayTypeAssignment**: Defining a DayType but never assigning it to calendar dates renders it inert \u2014 ServiceJourneys referencing it will have no operating days.\n> - **Confusing DayType with OperatingDay**: DayType is a category (e.g., \"Weekdays\"); OperatingDay is a specific calendar date (e.g., \"2026-03-17\"). DatedServiceJourney uses ",
+   "doc": "objects/DayType/Description_DayType.md",
+   "examples": [
+    {
+     "file": "objects/DayType/Example_DayType_NP.xml",
+     "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<PublicationDelivery xmlns=\"http://www.netex.org.uk/netex\" version=\"2.0\">\n  <PublicationTimestamp>2026-03-17T12:00:00Z</PublicationTimestamp>\n  <ParticipantRef>NP</ParticipantRef>\n  <dataObjects>\n    <ServiceCalendarFrame id=\"NP:ServiceCalendarFrame:dt:1\" version=\"1\">\n      <dayTypes>\n        <DayType id=\"NP:DayType:160_1\" version=\"1\">\n          <properties>\n            <PropertyOfDay>\n              <DaysOfWeek>Monday Tuesday Wednesday Thursday Friday</DaysOfWeek>\n            </PropertyOfDay>\n          </properties>\n        </DayType>\n        <DayType id=\"NP:DayType:164_1\" version=\"1\"/>\n      </dayTypes>\n    </ServiceCalendarFrame>\n  </dataObjects>\n</PublicationDelivery>\n"
+    }
+   ],
+   "xsd": "xsd/netex_framework/netex_reusableComponents/netex_dayType_version.xsd",
+   "transmodel": "https://w3id.org/transmodel/xmi/EAID_69C24F47_81B8_4f05_8F7F_EE0D6B942595",
+   "nordicScope": "NP",
+   "members": [
+    [
+     "@id",
+     "1..1"
+    ],
+    [
+     "@version",
+     "1..1"
+    ],
+    [
+     "PropertyOfDay",
+     "0..n"
+    ],
+    [
+     "DaysOfWeek",
+     "0..1"
+    ]
+   ],
+   "frames": [
+    "ServiceCalendarFrame"
+   ]
+  },
+  "DayTypeAssignment": {
+   "name": "DayTypeAssignment",
+   "purpose": "A **DayTypeAssignment** binds a DayType to a specific date or date range (OperatingPeriod), determining when that DayType is active. It acts as the bridge between the abstract day classification (DayType) and the concrete calendar. Assignments can also suppress a DayType on specific dates using `isAvailable=false`, enabling exception handling for holidays and other non-service days.",
+   "notes": "### 5a. Consistency Rules\n\n- Every DayTypeAssignment must reference exactly one DayType via DayTypeRef.\n- Either OperatingPeriodRef or Date must be present \u2014 never both, never neither.\n- The `@order` attribute controls which assignment takes precedence. For exception handling, the exception assignment must have a higher order than the baseline assignment for the same DayType.\n\n### 5b. Validation Requirements\n\n- **DayTypeRef is mandatory** \u2014 every assignment must target a DayType.\n- **@order is mandatory** \u2014 must be a positive integer.\n- **isAvailable must be present** \u2014 explicitly declare whether the DayType is active or suppressed.\n- All references (DayTypeRef, OperatingPeriodRef) must resolve to objects in the same delivery.\n\n### 5c. Common Pitfalls\n\n> [!WARNING]\n> - **Missing exception order** \u2014 An `isAvailable=false` assignment with a lower order than the baseline `isAvailable=true` ",
+   "doc": "objects/DayTypeAssignment/Description_DayTypeAssignment.md",
+   "examples": [
+    {
+     "file": "objects/DayTypeAssignment/Example_DayTypeAssignment_NP.xml",
+     "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<PublicationDelivery xmlns=\"http://www.netex.org.uk/netex\" version=\"2.0\">\n  <PublicationTimestamp>2026-03-23T12:00:00Z</PublicationTimestamp>\n  <ParticipantRef>NP</ParticipantRef>\n  <dataObjects>\n    <CompositeFrame id=\"NP:CompositeFrame:DayTypeAssignment\" version=\"1\">\n      <frames>\n        <ServiceCalendarFrame id=\"NP:ServiceCalendarFrame:DayTypeAssignment\" version=\"1\">\n\n          <dayTypes>\n            <DayType id=\"NP:DayType:Weekdays\" version=\"1\">\n              <Name>Weekdays</Name>\n            </DayType>\n          </dayTypes>\n\n          <operatingPeriods>\n            <OperatingPeriod id=\"NP:OperatingPeriod:2026H1\" version=\"1\">\n              <FromDate>2026-01-01T00:00:00Z</FromDate>\n              <ToDate>2026-06-30T00:00:00Z</ToDate>\n            </OperatingPeriod>\n          </operatingPeriods>\n\n          <dayTypeAssignments>\n            <!-- Baseline: Weekdays active during H1 2026 -->\n            <DayTypeAssignment id=\"NP:DayTypeAssignment:WKD_2026H1\" version=\"1\" order=\"1\">\n              <OperatingPeriodRef ref=\"NP:OperatingPeriod:2026H1\"/>\n              <DayTypeRef ref=\"NP:DayType:Weekdays\"/>\n              <isAvailable>true</isAvailable>\n            </DayTypeAssignment>\n\n            <!-- Exception: May Day \u2014 no weekday service -->\n            <DayTypeAssignment id=\"NP:DayTypeAssignment:WKD_MayDay\" version=\"1\" order=\"2\">\n              <Date>2026-05-01</Date>\n              <DayTypeRef ref=\"NP:DayType:Weekdays\"/>\n              <isAvailable>false</isAvailable>\n            </DayTypeAssignment>\n          </dayTypeAssignments>\n\n        </ServiceCalendarFrame>\n      </frames>\n    </CompositeFrame>\n  </dataObjects>\n</PublicationDelivery>\n"
+    }
+   ],
+   "xsd": "xsd/netex_framework/netex_reusableComponents/netex_serviceCalendar_version.xsd",
+   "transmodel": "https://w3id.org/transmodel/xmi/EAID_9BA2831B_954B_4b5b_9444_E6D79A8DCA9C",
+   "nordicScope": "NP",
+   "members": [
+    [
+     "@id",
+     "1..1"
+    ],
+    [
+     "@version",
+     "1..1"
+    ],
+    [
+     "@order",
+     "1..1"
+    ],
+    [
+     "OperatingPeriod/@ref",
+     "0..1"
+    ],
+    [
+     "Date",
+     "0..1"
+    ],
+    [
+     "DayType/@ref",
+     "1..1"
+    ],
+    [
+     "isAvailable",
+     "1..1"
+    ]
+   ],
+   "frames": [
+    "ServiceCalendarFrame"
+   ]
+  },
+  "OperatingPeriod": {
+   "name": "OperatingPeriod",
+   "purpose": "An **OperatingPeriod** defines a continuous date range during which a set of transport services may operate. It provides the temporal boundary (FromDate to ToDate) used by DayTypeAssignment to activate DayTypes over a span of dates. OperatingPeriod is always defined within a ServiceCalendarFrame.",
+   "notes": "### 5a. Consistency Rules\n\n- OperatingPeriod must be defined in a ServiceCalendarFrame before being referenced by DayTypeAssignment.\n- FromDate must be earlier than or equal to ToDate.\n- Multiple OperatingPeriods may overlap; the resulting operating dates are resolved through DayTypeAssignment order and isAvailable logic.\n\n### 5b. Validation Requirements\n\n- **FromDate and ToDate are mandatory** \u2014 both must contain valid datetime values.\n- **@id must follow codespace conventions** \u2014 e.g., `NP:OperatingPeriod:2026H1`.\n\n### 5c. Common Pitfalls\n\n> [!WARNING]\n> - **OperatingPeriod without DayTypeAssignment** \u2014 Defining an OperatingPeriod that is never referenced by a DayTypeAssignment has no effect on any service.\n> - **Confusing OperatingPeriod with OperatingDay** \u2014 OperatingPeriod is a date range used with DayTypeAssignment; OperatingDay is a single date used with DatedServiceJourney.",
+   "doc": "objects/OperatingPeriod/Description_OperatingPeriod.md",
+   "examples": [
+    {
+     "file": "objects/OperatingPeriod/Example_OperatingPeriod_NP.xml",
+     "xml": "<PublicationDelivery xmlns=\"http://www.netex.org.uk/netex\" version=\"1.0\">\n  <PublicationTimestamp>2026-03-12T19:20:00Z</PublicationTimestamp>\n  <ParticipantRef>NP</ParticipantRef>\n  <dataObjects>\n    <CompositeFrame id=\"NP:CompositeFrame:ServiceCalendar\" version=\"1\">\n      <frames>\n        <ServiceCalendarFrame id=\"NP:ServiceCalendarFrame:Example\" version=\"1\">\n          <operatingPeriods>\n            <OperatingPeriod id=\"NP:OperatingPeriod:OP1\" version=\"1\">\n              <FromDate>2026-01-01T00:00:00Z</FromDate>\n              <ToDate>2026-12-31T23:59:59Z</ToDate>\n            </OperatingPeriod>\n          </operatingPeriods>\n        </ServiceCalendarFrame>\n      </frames>\n    </CompositeFrame>\n  </dataObjects>\n</PublicationDelivery>"
+    }
+   ],
+   "xsd": "xsd/netex_framework/netex_reusableComponents/netex_serviceCalendar_version.xsd",
+   "transmodel": "https://w3id.org/transmodel/xmi/EAID_CA8AD492_DAF4_4c1b_A56D_968110D0E111",
+   "nordicScope": "NP",
+   "members": [
+    [
+     "@id",
+     "1..1"
+    ],
+    [
+     "@version",
+     "1..1"
+    ],
+    [
+     "FromDate",
+     "1..1"
+    ],
+    [
+     "ToDate",
+     "1..1"
+    ]
+   ],
+   "frames": [
+    "ServiceCalendarFrame"
+   ]
+  },
+  "OperatingDay": {
+   "name": "OperatingDay",
+   "purpose": "An **OperatingDay** represents a specific calendar date on which transport services operate. It provides the date anchor for a DatedServiceJourney, linking the reusable ServiceJourney template to a concrete day. OperatingDay is always defined within a ServiceCalendarFrame and referenced by DatedServiceJourney via OperatingDayRef.",
+   "notes": "### 5a. Consistency Rules\n\n- OperatingDay must be defined within a ServiceCalendarFrame before being referenced.\n- Each OperatingDay should represent a unique date within the same delivery. Avoid multiple OperatingDay objects for the same calendar date.\n- The id should embed the date for traceability (e.g., `NP:OperatingDay:2026-06-04`).\n\n### 5b. Validation Requirements\n\n- **CalendarDate is mandatory** \u2014 every OperatingDay must contain exactly one CalendarDate element with a valid `YYYY-MM-DD` date.\n- **@id must follow codespace conventions** \u2014 e.g., `NP:OperatingDay:2026-03-18`.\n\n### 5c. Common Pitfalls\n\n> [!WARNING]\n> - **Confusing OperatingDay with DayType** \u2014 OperatingDay is a single calendar date (`2026-03-18`); DayType is a category of days (`Weekdays`). DatedServiceJourney uses OperatingDay, not DayType.\n> - **Missing OperatingDay definition** \u2014 Defining a DatedServiceJourney with",
+   "doc": "objects/OperatingDay/Description_OperatingDay.md",
+   "examples": [
+    {
+     "file": "objects/OperatingDay/Example_OperatingDay_NP.xml",
+     "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<PublicationDelivery xmlns=\"http://www.netex.org.uk/netex\" version=\"2.0\">\n  <PublicationTimestamp>2026-03-23T12:00:00Z</PublicationTimestamp>\n  <ParticipantRef>NP</ParticipantRef>\n  <dataObjects>\n    <CompositeFrame id=\"NP:CompositeFrame:OperatingDay\" version=\"1\">\n      <frames>\n        <ServiceCalendarFrame id=\"NP:ServiceCalendarFrame:OperatingDay\" version=\"1\">\n          <operatingDays>\n            <OperatingDay id=\"NP:OperatingDay:2026-03-18\" version=\"1\">\n              <CalendarDate>2026-03-18</CalendarDate>\n            </OperatingDay>\n          </operatingDays>\n        </ServiceCalendarFrame>\n      </frames>\n    </CompositeFrame>\n  </dataObjects>\n</PublicationDelivery>\n"
+    }
+   ],
+   "xsd": "xsd/netex_framework/netex_reusableComponents/netex_serviceCalendar_version.xsd",
+   "transmodel": "https://w3id.org/transmodel/xmi/EAID_62B8D647_8810_4d30_9EE3_C3750CF6D7EA",
+   "nordicScope": "NP",
+   "members": [
+    [
+     "@id",
+     "1..1"
+    ],
+    [
+     "@version",
+     "1..1"
+    ],
+    [
+     "CalendarDate",
+     "1..1"
+    ]
+   ],
+   "frames": [
+    "ServiceCalendarFrame"
+   ]
+  },
+  "StopPlace": {
+   "name": "StopPlace",
+   "purpose": "The **StopPlace** represents a named physical or virtual location where passengers can board or alight from public transport. It is a core organizational entity that models the full spatial and administrative context of a passenger exchange point, from simple street-side bus stops to complex multimodal transport hubs. StopPlaces support both monomodal configurations (single transport mode) and multimodal hierarchies (multiple transport modes), enabling flexible modeling of diverse transport infrastructure.",
+   "notes": "### 5a. Consistency Rules\n- **Monomodal vs. Multimodal hierarchy**: A monomodal StopPlace has exactly one TransportMode and one or more Quays; a multimodal parent has no TransportMode, no Quays, and references multiple child monomodal StopPlaces via their ParentSiteRef.\n- **Unique naming**: StopPlace names should be unique within the system and consistent with official transportation authority naming conventions.\n- **TransportMode requirement**: For any StopPlace with Quays, TransportMode is mandatory; omitting it creates validation failures. Multimodal parents must NOT include TransportMode.\n- **Centroid positioning**: For monomodal stops, Centroid should be positioned centrally between serving Quays; for multimodal parents, it should be at the hub center.\n\n### 5b. Validation Requirements\n- **Name is mandatory** \u2013 All StopPlaces must have a Name element for identification and display.\n-",
+   "doc": "objects/StopPlace/Description_StopPlace.md",
+   "examples": [
+    {
+     "file": "objects/StopPlace/Example_StopPlace_NP.xml",
+     "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<PublicationDelivery xmlns=\"http://www.netex.org.uk/netex\" version=\"2.0\">\n  <PublicationTimestamp>2026-03-17T12:00:00Z</PublicationTimestamp>\n  <ParticipantRef>NP</ParticipantRef>\n  <dataObjects>\n    <SiteFrame id=\"NSR:SiteFrame:stops:1\" version=\"1\">\n      <stopPlaces>\n        <StopPlace id=\"NSR:StopPlace:59977\" version=\"1\">\n          <ValidBetween>\n            <FromDate>2020-01-01T00:00:00.000</FromDate>\n          </ValidBetween>\n          <keyList>\n            <KeyValue>\n              <Key>imported-id</Key>\n              <Value>NP:StopArea:9060006</Value>\n            </KeyValue>\n          </keyList>\n          <Name lang=\"nor\">Oslo S</Name>\n          <Centroid>\n            <Location>\n              <Longitude>10.752245</Longitude>\n              <Latitude>59.910890</Latitude>\n            </Location>\n          </Centroid>\n          <AccessibilityAssessment id=\"NSR:AccessibilityAssessment:59977\" version=\"1\">\n            <MobilityImpairedAccess>true</MobilityImpairedAccess>\n            <limitations>\n              <AccessibilityLimitation>\n                <WheelchairAccess>true</WheelchairAccess>\n                <StepFreeAccess>true</StepFreeAccess>\n              </AccessibilityLimitation>\n            </limitations>\n          </AccessibilityAssessment>\n          <TopographicPlaceRef ref=\"NSR:TopographicPlace:Oslo\"/>\n          <TransportMode>rail</TransportMode>\n          <StopPlaceType>railStation</StopPlaceType>\n          <Weighting>interchangeAllowed</Weighting>\n          <quays>\n            <Quay id=\"NSR:Quay:107401\" version=\"1\">\n              <Name lang=\"nor\">Spor 1</Name>\n              <PrivateCode type=\"StopPoint\">1</PrivateCode>\n              <Centroid>\n                <Location>\n                  <Longitude>10.752300</Longitude>\n                  <Latitude>59.910950</Latitude>\n                </Location>\n              </Centroid>\n              <PublicCode>1</PublicCode>\n              <CompassBearing>85.0</CompassBearing>\n            </Quay>\n          </quays>\n        </StopPlace>\n      </stopPlaces>\n    </SiteFrame>\n  </dataObjects>\n</PublicationDelivery>\n"
+    }
+   ],
+   "xsd": "xsd/netex_part_1/part1_ifopt/netex_ifopt_stopPlace_version.xsd",
+   "transmodel": "https://w3id.org/transmodel/xmi/EAID_06B01244_7E43_4925_8610_0B0B61508E7D",
+   "siri": {
+    "services": [
+     "SIRI_SX",
+     "SIRI_FM",
+     "SIRI_VM"
+    ],
+    "via": "Via StopPlaceRef in AffectedStopPlace, FacilityLocation; OriginRef/DestinationRef in VM"
+   },
+   "nordicScope": "NP",
+   "members": [
+    [
+     "@id",
+     "1..1"
+    ],
+    [
+     "@version",
+     "1..1"
+    ],
+    [
+     "ValidBetween",
+     "0..1"
+    ],
+    [
+     "KeyValue",
+     "0..n"
+    ],
+    [
+     "Key",
+     "1..1"
+    ],
+    [
+     "Value",
+     "1..1"
+    ],
+    [
+     "Name",
+     "1..1"
+    ],
+    [
+     "Centroid",
+     "0..1"
+    ],
+    [
+     "AccessibilityAssessment",
+     "0..1"
+    ],
+    [
+     "MobilityImpairedAccess",
+     "1..1"
+    ],
+    [
+     "limitations",
+     "0..1"
+    ],
+    [
+     "AccessibilityLimitation",
+     "1..n"
+    ],
+    [
+     "WheelchairAccess",
+     "0..1"
+    ],
+    [
+     "StepFreeAccess",
+     "0..1"
+    ],
+    [
+     "AudibleSignalsAvailable",
+     "0..1"
+    ],
+    [
+     "VisualSignsAvailable",
+     "0..1"
+    ],
+    [
+     "EscalatorFreeAccess",
+     "0..1"
+    ],
+    [
+     "LiftFreeAccess",
+     "0..1"
+    ],
+    [
+     "TopographicPlaceRef/@ref",
+     "0..1"
+    ],
+    [
+     "ParentSiteRef/@ref",
+     "0..1"
+    ],
+    [
+     "TransportMode",
+     "1..1"
+    ],
+    [
+     "OtherTransportModes",
+     "0..1"
+    ],
+    [
+     "StopPlaceType",
+     "0..1"
+    ],
+    [
+     "Weighting",
+     "0..1"
+    ],
+    [
+     "Quay",
+     "1..n"
+    ]
+   ],
+   "frames": [
+    "SiteFrame"
+   ]
+  },
+  "Quay": {
+   "name": "Quay",
+   "purpose": "The **Quay** represents a specific boarding or alighting position (such as a platform, stand, or bay) within a StopPlace where passengers physically meet vehicles. It provides precise geospatial location information and passenger-facing identification, enabling accurate passenger navigation, vehicle docking, and real-time passenger information displays. A Quay is a spatial anchor point critical for journey planning and accessibility services.",
+   "notes": "### 5a. Consistency Rules\n- A Quay must be embedded in or explicitly referenced by exactly one StopPlace (cardinality 1..1) to maintain referential integrity.\n- Each Centroid must provide both Latitude and Longitude; partial coordinate pairs are insufficient for passenger navigation and must be rejected.\n- PublicCode should be unique within a given StopPlace to avoid passenger confusion (e.g., do not have two \"Platform A\" quays under the same stop).\n- Quay names should use consistent capitalization and terminology within a system (e.g., \"Platform\", \"Stand\", or \"Bay\" for same function).\n\n### 5b. Validation Requirements\n- **StopPlaceRef is mandatory** with cardinality 1..1; every Quay must reference a valid StopPlace.\n- **Name is mandatory** \u2013 All Quays must have a passenger-facing Name element.\n- **Centroid is mandatory** with both Longitude and Latitude required as WGS84 decimal coordina",
+   "doc": "objects/Quay/Description_Quay.md",
+   "examples": [
+    {
+     "file": "objects/Quay/Example_Quay_NP.xml",
+     "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<PublicationDelivery xmlns=\"http://www.netex.org.uk/netex\" version=\"2.0\">\n  <PublicationTimestamp>2026-03-17T12:00:00Z</PublicationTimestamp>\n  <ParticipantRef>NP</ParticipantRef>\n  <dataObjects>\n    <SiteFrame id=\"NSR:SiteFrame:quays:1\" version=\"1\">\n      <stopPlaces>\n        <StopPlace id=\"NSR:StopPlace:59977\" version=\"1\">\n          <Name lang=\"nor\">Oslo S</Name>\n          <quays>\n            <Quay id=\"NSR:Quay:107401\" version=\"1\">\n              <keyList>\n                <KeyValue>\n                  <Key>imported-id</Key>\n                  <Value>NP:Quay:9060006_1</Value>\n                </KeyValue>\n              </keyList>\n              <Name lang=\"nor\">Spor 1</Name>\n              <PrivateCode type=\"StopPoint\">1</PrivateCode>\n              <Centroid>\n                <Location>\n                  <Longitude>10.752300</Longitude>\n                  <Latitude>59.910950</Latitude>\n                </Location>\n              </Centroid>\n              <AccessibilityAssessment id=\"NSR:AccessibilityAssessment:Q107401\" version=\"1\">\n                <MobilityImpairedAccess>true</MobilityImpairedAccess>\n                <limitations>\n                  <AccessibilityLimitation>\n                    <WheelchairAccess>true</WheelchairAccess>\n                    <StepFreeAccess>true</StepFreeAccess>\n                  </AccessibilityLimitation>\n                </limitations>\n              </AccessibilityAssessment>\n              <PublicCode>1</PublicCode>\n              <CompassBearing>85.0</CompassBearing>\n              <boardingPositions>\n                <BoardingPosition id=\"NSR:BoardingPosition:107401_A\" version=\"1\">\n                  <Centroid>\n                    <Location>\n                      <Longitude>10.752310</Longitude>\n                      <Latitude>59.910960</Latitude>\n                    </Location>\n                  </Centroid>\n                  <PublicCode>A</PublicCode>\n                </BoardingPosition>\n              </boardingPositions>\n            </Quay>\n          </quays>\n        </StopPlace>\n      </stopPlaces>\n    </SiteFrame>\n  </dataObjects>\n</PublicationDelivery>\n"
+    }
+   ],
+   "xsd": "xsd/netex_part_1/part1_ifopt/netex_ifopt_stopPlace_version.xsd",
+   "transmodel": "https://w3id.org/transmodel/xmi/EAID_11F7D4E1_999E_4974_ADAD_9E02C0F42AD4",
+   "siri": {
+    "services": [
+     "SIRI_ET",
+     "SIRI_VM",
+     "SIRI_SX"
+    ],
+    "via": "Via StopPointRef in EstimatedCall, RecordedCall, MonitoredCall, AffectedStopPoint"
+   },
+   "nordicScope": "NP",
+   "members": [
+    [
+     "@id",
+     "1..1"
+    ],
+    [
+     "@version",
+     "1..1"
+    ],
+    [
+     "Name",
+     "1..1"
+    ],
+    [
+     "PrivateCode",
+     "0..1"
+    ],
+    [
+     "Longitude",
+     "1..1"
+    ],
+    [
+     "Latitude",
+     "1..1"
+    ],
+    [
+     "AccessibilityAssessment",
+     "0..1"
+    ],
+    [
+     "MobilityImpairedAccess",
+     "1..1"
+    ],
+    [
+     "limitations",
+     "0..1"
+    ],
+    [
+     "AccessibilityLimitation",
+     "1..n"
+    ],
+    [
+     "WheelchairAccess",
+     "0..1"
+    ],
+    [
+     "StepFreeAccess",
+     "0..1"
+    ],
+    [
+     "AudibleSignalsAvailable",
+     "0..1"
+    ],
+    [
+     "VisualSignsAvailable",
+     "0..1"
+    ],
+    [
+     "EscalatorFreeAccess",
+     "0..1"
+    ],
+    [
+     "LiftFreeAccess",
+     "0..1"
+    ],
+    [
+     "PublicCode",
+     "0..1"
+    ],
+    [
+     "CompassBearing",
+     "0..1"
+    ],
+    [
+     "boardingPositions",
+     "0..1"
+    ],
+    [
+     "BoardingPosition",
+     "1..n"
+    ]
+   ],
+   "frames": []
+  },
+  "TopographicPlace": {
+   "name": "TopographicPlace",
+   "purpose": "The **TopographicPlace** represents a named geographic area such as a city, municipality, county, or region. It is used within a SiteFrame to provide geographic context for stop places and other site elements, enabling location-based search and hierarchical geographic classification.",
+   "notes": "### 5a. Consistency Rules\n\n- Each TopographicPlace must have a unique `@id` within the delivery.\n- The TopographicPlaceType should accurately reflect the administrative level of the geographic area.\n- CountryRef should use ISO 3166-1 alpha-2 codes (lowercase).\n\n### 5b. Validation Requirements\n\n- **@id is mandatory** -- must follow the NeTEx identifier pattern.\n- **@version is mandatory** -- must be provided for change tracking.\n- **Descriptor is mandatory** -- must contain at least a Name.\n- **Name is mandatory** -- every TopographicPlace must have a full name within its Descriptor.\n\n### 5c. Common Pitfalls\n\n> [!WARNING]\n> - **Wrong TopographicPlaceType**: Ensure the type matches the administrative level \u2014 a city is not a county.\n> - **Missing CountryRef**: Always include the country reference for unambiguous geographic identification.\n> - **Inconsistent naming**: The Name in Descriptor ",
+   "doc": "objects/TopographicPlace/Description_TopographicPlace.md",
+   "examples": [
+    {
+     "file": "objects/TopographicPlace/Example_TopographicPlace_NP.xml",
+     "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<PublicationDelivery xmlns=\"http://www.netex.org.uk/netex\" xmlns:gml=\"http://www.opengis.net/gml/3.2\" version=\"2.0\">\n  <PublicationTimestamp>2026-03-17T12:00:00Z</PublicationTimestamp>\n  <ParticipantRef>NP</ParticipantRef>\n  <dataObjects>\n    <SiteFrame id=\"NSR:SiteFrame:topo:1\" version=\"1\">\n      <topographicPlaces>\n        <TopographicPlace id=\"NSR:TopographicPlace:Oslo\" version=\"1\">\n          <ValidBetween>\n            <FromDate>2020-01-01T00:00:00.000</FromDate>\n          </ValidBetween>\n          <IsoCode>0301</IsoCode>\n          <Descriptor>\n            <Name lang=\"nor\">Oslo</Name>\n          </Descriptor>\n          <TopographicPlaceType>municipality</TopographicPlaceType>\n          <CountryRef ref=\"no\"/>\n          <ParentTopographicPlaceRef ref=\"NSR:TopographicPlace:Oslo_county\"/>\n        </TopographicPlace>\n      </topographicPlaces>\n    </SiteFrame>\n  </dataObjects>\n</PublicationDelivery>\n"
+    }
+   ],
+   "xsd": "xsd/netex_framework/netex_reusableComponents/netex_topographicPlace_version.xsd",
+   "transmodel": "https://w3id.org/transmodel/xmi/EAID_38D196A5_4310_4078_9192_FD82675464C5",
+   "nordicScope": "NP",
+   "members": [
+    [
+     "@id",
+     "1..1"
+    ],
+    [
+     "@version",
+     "1..1"
+    ],
+    [
+     "ValidBetween",
+     "0..1"
+    ],
+    [
+     "FromDate",
+     "1..1"
+    ],
+    [
+     "IsoCode",
+     "0..1"
+    ],
+    [
+     "Descriptor",
+     "1..1"
+    ],
+    [
+     "Name",
+     "1..1"
+    ],
+    [
+     "TopographicPlaceType",
+     "0..1"
+    ],
+    [
+     "CountryRef/@ref",
+     "0..1"
+    ],
+    [
+     "ParentTopographicPlaceRef/@ref",
+     "0..1"
+    ]
+   ],
+   "frames": [
+    "SiteFrame"
+   ]
+  },
+  "Parking": {
+   "name": "Parking",
+   "purpose": "The **Parking** represents a parking facility associated with public transport, such as a park-and-ride lot, a bike parking area, or a car park at a station. It is used within a SiteFrame to describe the type, location, and characteristics of parking infrastructure that supports multimodal transport.",
+   "notes": "### 5a. Consistency Rules\n\n- Each Parking must have a unique `@id` within the delivery.\n- The ParkingType should accurately reflect the intended use of the facility.\n\n### 5b. Validation Requirements\n\n- **@id is mandatory** -- must follow the NeTEx identifier pattern.\n- **@version is mandatory** -- must be provided for change tracking.\n- **Name is mandatory** -- every Parking must have a human-readable name.\n\n### 5c. Common Pitfalls\n\n> [!WARNING]\n> - **Wrong ParkingType**: Ensure the type matches the actual facility \u2014 `parkAndRide` is for transit-adjacent parking, not general urban parking.\n> - **Missing link to StopPlace**: While not structurally required, parking facilities should be logically associated with the stop or station they serve.",
+   "doc": "objects/Parking/Description_Parking.md",
+   "examples": [
+    {
+     "file": "objects/Parking/Example_Parking_NP.xml",
+     "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<PublicationDelivery xmlns=\"http://www.netex.org.uk/netex\" version=\"2.0\">\n  <PublicationTimestamp>2026-03-17T12:00:00Z</PublicationTimestamp>\n  <ParticipantRef>NP</ParticipantRef>\n  <dataObjects>\n    <SiteFrame id=\"NSR:SiteFrame:parking:1\" version=\"1\">\n      <parkings>\n        <Parking id=\"NSR:Parking:1001\" version=\"1\">\n          <Name lang=\"nor\">Innfartsparkering Oslo S</Name>\n          <Centroid>\n            <Location>\n              <Longitude>10.752000</Longitude>\n              <Latitude>59.910500</Latitude>\n            </Location>\n          </Centroid>\n          <Covered>outdoors</Covered>\n          <ParentSiteRef ref=\"NSR:StopPlace:59977\"/>\n          <ParkingType>parkAndRide</ParkingType>\n          <ParkingVehicleTypes>car</ParkingVehicleTypes>\n          <ParkingLayout>openSpace</ParkingLayout>\n          <TotalCapacity>150</TotalCapacity>\n          <RechargingAvailable>true</RechargingAvailable>\n          <ParkingPaymentProcess/>\n          <parkingProperties>\n            <ParkingProperties id=\"NSR:ParkingProperties:1001_1\" version=\"1\">\n              <ParkingUserTypes/>\n              <spaces>\n                <ParkingCapacity id=\"NSR:ParkingCapacity:1001_1\" version=\"1\">\n                  <ParkingUserType>allUsers</ParkingUserType>\n                  <NumberOfSpaces>140</NumberOfSpaces>\n                  <NumberOfSpacesWithRechargePoint>10</NumberOfSpacesWithRechargePoint>\n                </ParkingCapacity>\n                <ParkingCapacity id=\"NSR:ParkingCapacity:1001_2\" version=\"1\">\n                  <ParkingUserType>registeredDisabled</ParkingUserType>\n                  <NumberOfSpaces>10</NumberOfSpaces>\n                </ParkingCapacity>\n              </spaces>\n            </ParkingProperties>\n          </parkingProperties>\n        </Parking>\n      </parkings>\n    </SiteFrame>\n  </dataObjects>\n</PublicationDelivery>\n"
+    }
+   ],
+   "xsd": "xsd/netex_part_1/part1_ifopt/netex_ifopt_parking_version.xsd",
+   "transmodel": "https://w3id.org/transmodel/xmi/EAID_5DD2890A_2B57_45b5_952B_68EA93BF19FF",
+   "nordicScope": "NP",
+   "members": [
+    [
+     "@id",
+     "1..1"
+    ],
+    [
+     "@version",
+     "1..1"
+    ],
+    [
+     "Name",
+     "1..1"
+    ],
+    [
+     "Centroid",
+     "0..1"
+    ],
+    [
+     "Location",
+     "1..1"
+    ],
+    [
+     "Longitude",
+     "1..1"
+    ],
+    [
+     "Latitude",
+     "1..1"
+    ],
+    [
+     "Covered",
+     "0..1"
+    ],
+    [
+     "ParentSiteRef/@ref",
+     "0..1"
+    ],
+    [
+     "ParkingType",
+     "0..1"
+    ],
+    [
+     "ParkingVehicleTypes",
+     "0..1"
+    ],
+    [
+     "ParkingLayout",
+     "0..1"
+    ],
+    [
+     "TotalCapacity",
+     "0..1"
+    ],
+    [
+     "RechargingAvailable",
+     "0..1"
+    ],
+    [
+     "ParkingPaymentProcess",
+     "0..1"
+    ],
+    [
+     "parkingProperties",
+     "0..1"
+    ],
+    [
+     "ParkingProperties",
+     "0..n"
+    ],
+    [
+     "spaces",
+     "0..1"
+    ],
+    [
+     "ParkingCapacity",
+     "0..n"
+    ],
+    [
+     "ParkingUserType",
+     "1..1"
+    ],
+    [
+     "NumberOfSpaces",
+     "0..1"
+    ],
+    [
+     "NumberOfSpacesWithRechargePoint",
+     "0..1"
+    ]
+   ],
+   "frames": [
+    "SiteFrame"
+   ]
+  },
+  "SanitaryEquipment": {
+   "name": "SanitaryEquipment",
+   "purpose": "The **SanitaryEquipment** describes sanitary facilities (toilets, washrooms) available at a stop place, station, or onboard a vehicle. It is used to communicate the presence and validity of sanitary facilities to passengers and journey planners.",
+   "notes": "### 5a. Consistency Rules\n\n- SanitaryEquipment should only be defined for locations or vehicles where sanitary facilities actually exist.\n- When ValidBetween is used, `FromDate` must precede `ToDate`.\n\n### 5b. Validation Requirements\n\n- **@id is mandatory** -- must follow the NeTEx identifier pattern.\n- **@version is mandatory** -- must be provided for change tracking.\n- **FromDate must precede ToDate** -- when ValidBetween is present.\n\n### 5c. Common Pitfalls\n\n> [!WARNING]\n> - **Omitting validity periods**: If sanitary facilities are temporarily unavailable (e.g., during renovation), use ValidBetween rather than removing the entry.\n> - **Confusing with other equipment types**: SanitaryEquipment is specifically for toilet/washroom facilities; use ShelterEquipment, WaitingRoomEquipment, or TicketingEquipment for other facility types.",
+   "doc": "objects/SanitaryEquipment/Description_SanitaryEquipment.md",
+   "examples": [
+    {
+     "file": "objects/SanitaryEquipment/Example_SanitaryEquipment_NP.xml",
+     "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<PublicationDelivery xmlns=\"http://www.netex.org.uk/netex\" version=\"2.0\">\n  <PublicationTimestamp>2026-03-17T12:00:00Z</PublicationTimestamp>\n  <ParticipantRef>NP</ParticipantRef>\n  <dataObjects>\n    <SiteFrame id=\"NSR:SiteFrame:sanitary:1\" version=\"1\">\n      <stopPlaces>\n        <StopPlace id=\"NSR:StopPlace:1\" version=\"1\">\n          <Name lang=\"nor\">Example Stop</Name>\n          <placeEquipments>\n            <SanitaryEquipment id=\"NSR:SanitaryEquipment:1\" version=\"1\">\n              <Gender>both</Gender>\n              <SanitaryFacilityList/>\n              <NumberOfToilets>2</NumberOfToilets>\n              <PaymentMethods/>\n            </SanitaryEquipment>\n          </placeEquipments>\n        </StopPlace>\n      </stopPlaces>\n    </SiteFrame>\n  </dataObjects>\n</PublicationDelivery>\n"
+    }
+   ],
+   "xsd": "xsd/netex_part_1/part1_ifopt/netex_ifopt_equipmentPassenger_version.xsd",
+   "transmodel": "https://w3id.org/transmodel/xmi/EAID_94352174_97D1_49c5_902F_F57DF7E87715",
+   "nordicScope": "NP",
+   "members": [
+    [
+     "@id",
+     "1..1"
+    ],
+    [
+     "@version",
+     "1..1"
+    ],
+    [
+     "Gender",
+     "0..1"
+    ],
+    [
+     "SanitaryFacilityList",
+     "0..1"
+    ],
+    [
+     "NumberOfToilets",
+     "0..1"
+    ],
+    [
+     "PaymentMethods",
+     "0..1"
+    ]
+   ],
+   "frames": []
+  },
+  "WaitingRoomEquipment": {
+   "name": "WaitingRoomEquipment",
+   "purpose": "The **WaitingRoomEquipment** describes enclosed indoor waiting room facilities available at a stop place or station. It communicates the presence and availability of heated or sheltered indoor waiting areas for passengers.",
+   "notes": "### 5a. Consistency Rules\n\n- WaitingRoomEquipment should only be defined for locations where enclosed indoor waiting areas actually exist.\n- When ValidBetween is used, `FromDate` must precede `ToDate`.\n\n### 5b. Validation Requirements\n\n- **@id is mandatory** -- must follow the NeTEx identifier pattern.\n- **@version is mandatory** -- must be provided for change tracking.\n- **FromDate must precede ToDate** -- when ValidBetween is present.\n\n### 5c. Common Pitfalls\n\n> [!WARNING]\n> - **Confusing with ShelterEquipment**: WaitingRoomEquipment is for enclosed indoor waiting rooms; ShelterEquipment is for open or semi-enclosed outdoor shelters.\n> - **Omitting validity periods during renovation**: Use ValidBetween when the waiting room is temporarily closed.",
+   "doc": "objects/WaitingRoomEquipment/Description_WaitingRoomEquipment.md",
+   "examples": [
+    {
+     "file": "objects/WaitingRoomEquipment/Example_WaitingRoomEquipment_NP.xml",
+     "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<PublicationDelivery xmlns=\"http://www.netex.org.uk/netex\" version=\"2.0\">\n  <PublicationTimestamp>2026-03-17T12:00:00Z</PublicationTimestamp>\n  <ParticipantRef>NP</ParticipantRef>\n  <dataObjects>\n    <SiteFrame id=\"NSR:SiteFrame:waitroom:1\" version=\"1\">\n      <stopPlaces>\n        <StopPlace id=\"NSR:StopPlace:1\" version=\"1\">\n          <Name lang=\"nor\">Example Stop</Name>\n          <placeEquipments>\n            <WaitingRoomEquipment id=\"NSR:WaitingRoomEquipment:1\" version=\"1\">\n              <Seats>12</Seats>\n              <StepFree>true</StepFree>\n              <Heated>true</Heated>\n              <Sanitary/>\n            </WaitingRoomEquipment>\n          </placeEquipments>\n        </StopPlace>\n      </stopPlaces>\n    </SiteFrame>\n  </dataObjects>\n</PublicationDelivery>\n"
+    }
+   ],
+   "xsd": "xsd/netex_part_1/part1_ifopt/netex_ifopt_equipmentWaiting_version.xsd",
+   "transmodel": "https://w3id.org/transmodel/xmi/EAID_8197D890_4D1B_483e_8110_4AD9EDF33BAE",
+   "nordicScope": "NP",
+   "members": [
+    [
+     "@id",
+     "1..1"
+    ],
+    [
+     "@version",
+     "1..1"
+    ],
+    [
+     "Seats",
+     "0..1"
+    ],
+    [
+     "StepFree",
+     "0..1"
+    ],
+    [
+     "Heated",
+     "0..1"
+    ],
+    [
+     "Sanitary",
+     "0..1"
+    ]
+   ],
+   "frames": []
+  },
+  "SiteConnection": {
+   "name": "SiteConnection",
+   "purpose": "A **SiteConnection** defines a transfer path between two stop places (or quays), specifying the walking duration for passengers changing between services at different physical locations. It is used by journey planners to calculate interchange feasibility.",
+   "notes": "### 5a. Consistency Rules\n\n- From and To StopPlaceRefs must reference different StopPlaces\n- The connection is directional \u2014 a reverse path requires a separate SiteConnection\n- TransferDuration should reflect realistic walking time for the average passenger\n\n### 5d. Profile-Specific Notes\n\n- **NP:** SiteConnections are typically delivered as part of the network profile. StopPlace references use the NSR codespace.",
+   "doc": "objects/SiteConnection/Description_SiteConnection.md",
+   "examples": [
+    {
+     "file": "objects/SiteConnection/Example_SiteConnection_NP.xml",
+     "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!-- NP example: SiteConnection (transfer path between two StopPlaces) -->\n<SiteConnection xmlns=\"http://www.netex.org.uk/netex\" version=\"any\" id=\"RUT:SiteConnection:TveitaT-TveitaSenter\">\n    <Name>Tveita T - Tveita Senter</Name>\n    <TransferDuration>\n        <DefaultDuration>PT4M</DefaultDuration>\n    </TransferDuration>\n    <From>\n        <StopPlaceRef ref=\"NSR:StopPlace:03011521\"/>\n    </From>\n    <To>\n        <StopPlaceRef ref=\"NSR:StopPlace:03011522\"/>\n    </To>\n</SiteConnection>\n"
+    }
+   ],
+   "xsd": "xsd/netex_part_1/part1_tacticalPlanning/netex_siteConnection_version.xsd",
+   "transmodel": "https://w3id.org/transmodel/xmi/EAID_FBB15434_0B86_4e5a_A8B2_B03BAEE8A980",
+   "nordicScope": "NP",
+   "members": [
+    [
+     "@id",
+     "1..1"
+    ],
+    [
+     "@version",
+     "1..1"
+    ],
+    [
+     "Name",
+     "0..1"
+    ],
+    [
+     "TransferDuration",
+     "0..1"
+    ],
+    [
+     "DefaultDuration",
+     "0..1"
+    ],
+    [
+     "StopPlaceRef/@ref",
+     "1..1"
+    ],
+    [
+     "StopPlaceRef/@ref",
+     "1..1"
+    ],
+    [
+     "BothWays",
+     "0..1"
+    ]
+   ],
+   "frames": [
+    "ServiceFrame"
+   ]
+  },
+  "Interchange": {
+   "name": "Interchange",
+   "purpose": "An **Interchange** (modelled as `ServiceJourneyInterchange` in XML) represents a planned transfer opportunity between two ServiceJourneys. It defines the conditions under which passengers can transfer from one service to another, including whether the connection is guaranteed, required transfer times, and whether passengers can remain seated. Interchanges support both operational coordination and passenger information.",
+   "notes": "### 5a. Consistency Rules\n\n- Both FromJourneyRef and ToJourneyRef must reference valid ServiceJourneys within the same dataset.\n- The interchange should be placed in the TimetableFrame under `journeyInterchanges`.\n\n### 5b. Validation Requirements\n\n- **FromJourneyRef and ToJourneyRef are both mandatory** \u2014 an interchange must link exactly two journeys.\n- **@id and @version are mandatory** \u2014 follow codespace conventions (e.g., `ENT:ServiceJourneyInterchange:1001_to_1002`).\n- **Time durations must use ISO 8601 format** \u2014 e.g., `PT5M` for 5 minutes.\n\n### 5c. Common Pitfalls\n\n> [!WARNING]\n> - **Confusing element name**: The XML element is `ServiceJourneyInterchange`, not `Interchange`. Using the wrong element name causes validation failures.\n> - **One-directional**: Each interchange defines a transfer in one direction only (From \u2192 To). For bidirectional transfers, create two separate intercha",
+   "doc": "objects/Interchange/Description_Interchange.md",
+   "examples": [
+    {
+     "file": "objects/Interchange/Example_Interchange_NP.xml",
+     "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<PublicationDelivery xmlns=\"http://www.netex.org.uk/netex\" version=\"2.0\">\n  <PublicationTimestamp>2026-03-17T12:00:00Z</PublicationTimestamp>\n  <ParticipantRef>NP</ParticipantRef>\n  <dataObjects>\n    <TimetableFrame id=\"NP:TimetableFrame:ic:1\" version=\"1\">\n      <journeyInterchanges>\n        <ServiceJourneyInterchange id=\"NP:ServiceJourneyInterchange:1330756_1_1\" version=\"1\">\n          <Guaranteed>true</Guaranteed>\n          <FromPointRef ref=\"NP:ScheduledStopPoint:9060006_1\"/>\n          <ToPointRef ref=\"NP:ScheduledStopPoint:9060006_1\"/>\n          <FromJourneyRef ref=\"NP:ServiceJourney:15044_371\"/>\n          <ToJourneyRef ref=\"NP:ServiceJourney:15045_372\"/>\n        </ServiceJourneyInterchange>\n      </journeyInterchanges>\n    </TimetableFrame>\n  </dataObjects>\n</PublicationDelivery>\n"
+    }
+   ],
+   "xsd": "xsd/netex_part_2/part2_journeyTimes/netex_interchange_version.xsd",
+   "transmodel": "https://w3id.org/transmodel/xmi/EAID_F0844E4A_7571_445b_8C32_FB6A8C1265C2",
+   "nordicScope": "NP",
+   "members": [
+    [
+     "@id",
+     "1..1"
+    ],
+    [
+     "@version",
+     "1..1"
+    ],
+    [
+     "FromJourneyRef/@ref",
+     "1..1"
+    ],
+    [
+     "ToJourneyRef/@ref",
+     "1..1"
+    ],
+    [
+     "FromPointRef/@ref",
+     "0..1"
+    ],
+    [
+     "ToPointRef/@ref",
+     "0..1"
+    ],
+    [
+     "Guaranteed",
+     "0..1"
+    ]
+   ],
+   "frames": [
+    "TimetableFrame"
+   ]
+  },
+  "DestinationDisplay": {
+   "name": "DestinationDisplay",
+   "purpose": "The **DestinationDisplay** defines the text shown on the front or side of a public transport vehicle to indicate its destination. It is used within a ServiceFrame to provide standardized destination labels that can be referenced by ServiceJourneys and JourneyPatterns.",
+   "notes": "### 5a. Consistency Rules\n\n- FrontText should match or abbreviate a real stop or area name to avoid passenger confusion.\n- Each unique destination text should have its own DestinationDisplay object rather than duplicating text values across multiple entries.\n\n### 5b. Validation Requirements\n\n- **@id is mandatory** -- must follow the NeTEx identifier pattern.\n- **@version is mandatory** -- must be provided for change tracking.\n- **FrontText is mandatory** -- every DestinationDisplay must have display text.\n\n### 5c. Common Pitfalls\n\n> [!WARNING]\n> - **Overly long FrontText**: Vehicle displays have limited space; keep text concise and recognizable.\n> - **Duplicating DestinationDisplay objects**: Reuse the same object (via reference) when multiple journeys share the same destination text.\n> - **Missing DestinationDisplay references**: Ensure all ServiceJourneys that display a destination act",
+   "doc": "objects/DestinationDisplay/Description_DestinationDisplay.md",
+   "examples": [
+    {
+     "file": "objects/DestinationDisplay/Example_DestinationDisplay_NP.xml",
+     "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<PublicationDelivery xmlns=\"http://www.netex.org.uk/netex\" version=\"2.0\">\n  <PublicationTimestamp>2026-03-17T12:00:00Z</PublicationTimestamp>\n  <ParticipantRef>NP</ParticipantRef>\n  <dataObjects>\n    <ServiceFrame id=\"NP:ServiceFrame:dd:1\" version=\"1\">\n      <destinationDisplays>\n        <DestinationDisplay id=\"NP:DestinationDisplay:3950001_1\" version=\"1\">\n          <Name>Kristiansand via Baneheitunnelen</Name>\n          <SideText>Kristiansand via Baneheitunnelen</SideText>\n          <FrontText>Kristiansand via Baneheitunnelen</FrontText>\n        </DestinationDisplay>\n      </destinationDisplays>\n    </ServiceFrame>\n  </dataObjects>\n</PublicationDelivery>\n"
+    }
+   ],
+   "xsd": "xsd/netex_part_1/part1_networkDescription/netex_line_version.xsd",
+   "transmodel": "https://w3id.org/transmodel/xmi/EAID_B7AEE6CD_8A58_4050_89E2_EC9AC2B3D32F",
+   "nordicScope": "NP",
+   "members": [
+    [
+     "@id",
+     "1..1"
+    ],
+    [
+     "@version",
+     "1..1"
+    ],
+    [
+     "Name",
+     "0..1"
+    ],
+    [
+     "FrontText",
+     "1..1"
+    ],
+    [
+     "SideText",
+     "0..1"
+    ]
+   ],
+   "frames": [
+    "ServiceFrame"
+   ]
+  },
+  "Notice": {
+   "name": "Notice",
+   "purpose": "A **Notice** provides informational or regulatory text associated with public transport services. Notices are used to communicate special conditions, booking requirements, or service alerts to passengers. They are defined centrally and assigned to specific objects (e.g., passing times, journeys) via NoticeAssignment.",
+   "notes": "### 5a. Consistency Rules\n- Notice is defined once in ServiceFrame/notices and then referenced via NoticeAssignment in TimetableFrame\n\n### 5c. Common Pitfalls\n\n> [!WARNING]\n> - Defining notices inline on journeys instead of using the central notices collection with NoticeAssignment references",
+   "doc": "objects/Notice/Description_Notice.md",
+   "examples": [
+    {
+     "file": "objects/Notice/Example_Notice_NP.xml",
+     "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<PublicationDelivery xmlns=\"http://www.netex.org.uk/netex\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" version=\"2.0\">\n  <PublicationTimestamp>2026-03-17T12:00:00Z</PublicationTimestamp>\n  <ParticipantRef>NP</ParticipantRef>\n  <dataObjects>\n    <ServiceFrame id=\"NP:ServiceFrame:notices:1\" version=\"1\">\n      <notices>\n        <Notice id=\"NP:Notice:39\" version=\"1\">\n          <Text>Bestillingstur, tlf 91600528 senest 30min. for avgang.</Text>\n        </Notice>\n        <Notice id=\"NP:Notice:20\" version=\"1\">\n          <Text>G\u00e5r ikke i skolens ferie- og fridager</Text>\n        </Notice>\n      </notices>\n    </ServiceFrame>\n  </dataObjects>\n</PublicationDelivery>\n"
+    }
+   ],
+   "xsd": "xsd/netex_framework/netex_reusableComponents/netex_notice_version.xsd",
+   "transmodel": "https://w3id.org/transmodel/xmi/EAID_0321718E_7A5B_47f1_A376_D01316BE6CEE",
+   "nordicScope": "NP",
+   "members": [
+    [
+     "@id",
+     "1..1"
+    ],
+    [
+     "@version",
+     "1..1"
+    ],
+    [
+     "Text",
+     "1..1"
+    ]
+   ],
+   "frames": [
+    "ServiceFrame"
+   ]
+  },
+  "DatedServiceJourney": {
+   "name": "DatedServiceJourney",
+   "purpose": "A **DatedServiceJourney** represents a specific operational instance of a `ServiceJourney` on a particular calendar day. Where `ServiceJourney` describes the reusable template (planned schedule), `DatedServiceJourney` is the concrete instance that actually operates on a given date, including day-specific modifications such as reinforcements, replacements, or cancellations.",
+   "notes": "### 5a. Consistency Rules\n\n- **ServiceJourneyRef and OperatingDayRef** \u2013 Both are mandatory and must reference existing objects. The ServiceJourney provides the stop sequence; OperatingDay anchors the specific date.\n- **Stop times** \u2013 DatedServiceJourney **does not define stop times**. Stop times come from the referenced ServiceJourney's TimetabledPassingTime elements, which are aligned with the JourneyPattern's stops.\n- **Block continuity** \u2013 If BlockRef is used, all DatedServiceJourneys in the same block must be time-compatible without vehicle overlap.\n\n### 5b. Validation Requirements\n\n- Exactly **one** ServiceJourneyRef and exactly **one** OperatingDayRef must be present.\n- If ServiceAlteration is omitted, treat the journey as `planned`.\n- If replacedJourneys is present, it must contain one or more DatedVehicleJourneyRef entries, each resolving to a valid dated journey identifier (whi",
+   "doc": "objects/DatedServiceJourney/Description_DatedServiceJourney.md",
+   "examples": [
+    {
+     "file": "objects/DatedServiceJourney/Example_DatedServiceJourney_Extended_01_Reinforcement.xml",
+     "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<PublicationDelivery xmlns=\"http://www.netex.org.uk/netex\" xmlns:gml=\"http://www.opengis.net/gml/3.2\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns:siri=\"http://www.siri.org.uk/siri\" version=\"1.0\">\n    <PublicationTimestamp>2026-02-23T13:52:00Z</PublicationTimestamp>\n    <ParticipantRef>NP:publisher:1</ParticipantRef>\n    <dataObjects>\n        <CompositeFrame id=\"NP:CompositeFrame:Timetable:1\" version=\"1\">\n            <frames>\n                <ServiceCalendarFrame version=\"1\" id=\"NP:ServiceCalendarFrame:Z\">\n                    <operatingDays>\n                        <OperatingDay id=\"NP:OD:2026-03-01\" version=\"1\">\n                            <CalendarDate>2026-03-01</CalendarDate>\n                        </OperatingDay>\n                    </operatingDays>\n                </ServiceCalendarFrame>\n                <TimetableFrame id=\"NP:TimetableFrame:2026-03\" version=\"1\">\n                    <vehicleJourneys>\n                        <ServiceJourney id=\"NP:SJ:1001\" version=\"1\">\n                            <JourneyPatternRef ref=\"NP:JP:10\"/>\n                        </ServiceJourney>\n                        <DatedServiceJourney id=\"NP:DSJ:reinforcement-01\" version=\"1\">\n                            <ServiceAlteration>extraJourney</ServiceAlteration>\n                            <ServiceJourneyRef ref=\"NP:SJ:1001\"/>\n                            <OperatingDayRef ref=\"NP:OD:2026-03-01\"/>\n                        </DatedServiceJourney>\n                    </vehicleJourneys>\n                </TimetableFrame>\n            </frames>\n        </CompositeFrame>\n    </dataObjects>\n</PublicationDelivery>"
+    },
+    {
+     "file": "objects/DatedServiceJourney/Example_DatedServiceJourney_Extended_02_Replacement.xml",
+     "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!--\n  Example_DatedServiceJourney_Extended_02_Replacement.xml\n  Scenario: Replacement\n  Purpose:\n    - Demonstrates ServiceAlteration=\"replaced\"\n    - Shows replacedJourneys with one DatedVehicleJourneyRef pointing to the replaced instance\n    - Keeps identifier format (refers to NP:DatedServiceJourney:*)\n  Diff vs minimal (Example_DatedServiceJourney.xml):\n    + replacedJourneys / DatedVehicleJourneyRef (new)\n    - DatedServiceJourneyRef (removed)\n-->\n<PublicationDelivery xmlns=\"http://www.netex.org.uk/netex\" xmlns:gml=\"http://www.opengis.net/gml/3.2\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns:siri=\"http://www.siri.org.uk/siri\" version=\"1.0\">\n    <PublicationTimestamp>2026-03-01T10:00:00Z</PublicationTimestamp>\n    <ParticipantRef>NP</ParticipantRef>  \n    <dataObjects>\n            <TimetableFrame version=\"1\" id=\"NP:TimetableFrame:1\">\n                <vehicleJourneys>\n                    <DatedServiceJourney version=\"2\" id=\"NP:DatedServiceJourney:Replacement02\">\n                        <ServiceAlteration>replaced</ServiceAlteration>\n                        <ServiceJourneyRef ref=\"NP:ServiceJourney:Core\"/>\n                        <replacedJourneys>\n                            <DatedVehicleJourneyRef ref=\"NP:DatedServiceJourney:Core\"/>\n                        </replacedJourneys>\n                        <OperatingDayRef ref=\"NP:OperatingDay:2026-03-07\"/>\n                    </DatedServiceJourney>\n                </vehicleJourneys>\n            </TimetableFrame>\n    </dataObjects>\n</PublicationDelivery>\n\n"
+    },
+    {
+     "file": "objects/DatedServiceJourney/Example_DatedServiceJourney_Extended_03_BlockLinked.xml",
+     "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!--\n  Example_DatedServiceJourney_Extended_03_BlockLinked.xml\n  Scenario: Block-linked operation\n  Purpose:\n    - Demonstrates linkage to an operational Block via BlockRef\n    - ServiceAlteration omitted (defaults to planned)\n  Diff vs minimal (Example_DatedServiceJourney.xml):\n    + BlockRef\n-->\n<PublicationDelivery xmlns=\"http://www.netex.org.uk/netex\" xmlns:gml=\"http://www.opengis.net/gml/3.2\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns:siri=\"http://www.siri.org.uk/siri\" version=\"1.0\">\n    <PublicationTimestamp>2026-03-01T10:00:00Z</PublicationTimestamp>\n    <ParticipantRef>NP</ParticipantRef>    \n    <dataObjects>\n        <TimetableFrame version=\"1\" id=\"NP:TimetableFrame:1\">\n            <vehicleJourneys>\n                <DatedServiceJourney version=\"2\" id=\"NP:DatedServiceJourney:BlockLinked03\">\n                    <BlockRef ref=\"NP:Block:1001\"/>\n                    <ServiceJourneyRef ref=\"NP:ServiceJourney:Core\"/>\n                    <OperatingDayRef ref=\"NP:OperatingDay:2026-03-07\"/>\n                </DatedServiceJourney>\n            </vehicleJourneys>\n        </TimetableFrame>\n    </dataObjects>\n</PublicationDelivery>\n"
+    }
+   ],
+   "xsd": "xsd/netex_part_2/part2_journeyTimes/netex_datedVehicleJourney_version.xsd",
+   "siri": {
+    "services": [
+     "SIRI_ET",
+     "SIRI_VM",
+     "SIRI_SX",
+     "SIRI_FM"
+    ],
+    "via": "Via DatedVehicleJourneyRef in all services"
+   },
+   "nordicScope": null,
+   "members": [],
+   "frames": [
+    "TimetableFrame"
+   ]
+  },
+  "Train": {
+   "name": "Train",
+   "purpose": "A **Train** represents a single train unit with its physical composition (coaches, wagons) and passenger capacity. It is the building block for CompoundTrain formations and can be referenced by VehicleType for general type classification.",
+   "notes": "### 5a. Consistency Rules\n\n- The `@order` attribute defines physical position (1 = front of train)\n- Each TrainComponent must contain exactly one TrainElement\n- Total passenger capacity is the sum across all components\n\n### 5d. Profile-Specific Notes\n\n- **NP (railway):** Train definitions are placed in the ResourceFrame. They describe physical characteristics used for passenger information (capacity, class). Operational assignment to journeys is handled via TrainBlockPart/CompoundTrainRef.",
+   "doc": "objects/Train/Description_Train.md",
+   "examples": [
+    {
+     "file": "objects/Train/Example_Train_NP.xml",
+     "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!-- NP example: Train unit with capacity information -->\n<Train xmlns=\"http://www.netex.org.uk/netex\" version=\"any\" id=\"SJN:Train:Type72-A\">\n    <Name>NSB Type 72</Name>\n    <TrainSize>\n        <NumberOfCars>4</NumberOfCars>\n        <TrainSizeType>normal</TrainSizeType>\n    </TrainSize>\n    <components>\n        <TrainComponent id=\"SJN:TrainComponent:72A-1\" version=\"any\" order=\"1\">\n            <Label>Vogn 1</Label>\n            <TrainElement id=\"SJN:TrainElement:72A-1\" version=\"any\">\n                <TrainElementType>carriage</TrainElementType>\n                <FareClasses>standardClass</FareClasses>\n                <PassengerCapacity>\n                    <SeatingCapacity>76</SeatingCapacity>\n                    <StandingCapacity>40</StandingCapacity>\n                </PassengerCapacity>\n            </TrainElement>\n        </TrainComponent>\n    </components>\n</Train>\n"
+    }
+   ],
+   "xsd": "xsd/netex_framework/netex_reusableComponents/netex_trainElement_version.xsd",
+   "transmodel": "https://w3id.org/transmodel/xmi/EAID_22DA094D_8681_416b_A16A_1BF0A76B41BE",
+   "nordicScope": null,
+   "members": [],
+   "frames": [
+    "ResourceFrame"
+   ]
+  },
+  "CompoundTrain": {
+   "name": "CompoundTrain",
+   "purpose": "A **CompoundTrain** represents a composed rolling stock formation consisting of multiple Train units coupled together. It models train splitting/joining scenarios where a service journey may use different compositions along different segments of a route.",
+   "notes": "### 5a. Consistency Rules\n\n- The `@order` attribute on TrainInCompoundTrain defines physical coupling order (1 = front)\n- A CompoundTrain must contain at least one TrainInCompoundTrain\n\n### 5d. Profile-Specific Notes\n\n- **NP (railway):** Used for regional and long-distance rail where trains couple/decouple at intermediate stations. Each Train unit carries its own capacity information.",
+   "doc": "objects/CompoundTrain/Description_CompoundTrain.md",
+   "examples": [
+    {
+     "file": "objects/CompoundTrain/Example_CompoundTrain_NP.xml",
+     "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!-- NP example: CompoundTrain composed of two Train units -->\n<CompoundTrain xmlns=\"http://www.netex.org.uk/netex\" version=\"any\" id=\"SJN:CompoundTrain:Type72-Double\">\n    <Name>Type 72 dobbeltsett</Name>\n    <components>\n        <TrainInCompoundTrain id=\"SJN:TrainInCompoundTrain:1\" order=\"1\">\n            <TrainRef ref=\"SJN:Train:Type72-A\"/>\n            <Label>Enhet A</Label>\n        </TrainInCompoundTrain>\n        <TrainInCompoundTrain id=\"SJN:TrainInCompoundTrain:2\" order=\"2\">\n            <TrainRef ref=\"SJN:Train:Type72-B\"/>\n            <Label>Enhet B</Label>\n        </TrainInCompoundTrain>\n    </components>\n</CompoundTrain>\n"
+    }
+   ],
+   "xsd": "xsd/netex_framework/netex_reusableComponents/netex_trainElement_version.xsd",
+   "transmodel": "https://w3id.org/transmodel/xmi/EAID_B3E251BE_65A0_4bc3_82B9_143249526CD4",
+   "nordicScope": null,
+   "members": [],
+   "frames": [
+    "ResourceFrame"
+   ]
+  },
+  "TrainBlock": {
+   "name": "TrainBlock",
+   "purpose": "A **TrainBlock** is a rail-specific specialisation of Block that represents an operational grouping for a single train on a given operating day. It may consist of one or more DatedServiceJourneys that are operated as a continuous run by the same physical train. DatedServiceJourneys reference a TrainBlock via BlockRef to indicate vehicle continuity across consecutive journeys.",
+   "notes": "### 5a. Consistency Rules\n\n- TrainBlock is represented as a `Block` element in XML with rail-specific semantics; it is placed in VehicleScheduleFrame/blocks.\n- All DatedServiceJourneys referencing the same BlockRef must be time-compatible without vehicle overlap on the same operating day.\n\n### 5b. Validation Requirements\n\n- **@id and @version are mandatory** \u2014 follow codespace conventions (e.g., `NP:TrainBlock:TB:1`).\n- **DatedServiceJourney.BlockRef cardinality is 0..1** \u2014 at most one BlockRef per journey.\n- **All BlockRef entries must resolve** to an existing Block/TrainBlock in the dataset.\n\n### 5c. Common Pitfalls\n\n> [!WARNING]\n> - **TrainBlock vs. Duty confusion**: TrainBlock groups journeys by vehicle (operational); Duty groups by crew assignment (roster). They are separate concepts.\n> - **Multi-day blocks**: Use distinct TrainBlock instances per operating day; avoid mixing dates w",
+   "doc": "objects/TrainBlock/Description_TrainBlock.md",
+   "examples": [
+    {
+     "file": "objects/TrainBlock/Example_TrainBlock.xml",
+     "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<PublicationDelivery xmlns=\"http://www.netex.org.uk/netex\" version=\"2.0\">\n  <PublicationTimestamp>2026-02-23T13:45:00Z</PublicationTimestamp>\n  <ParticipantRef>NP</ParticipantRef>\n  <dataObjects>\n    <CompositeFrame id=\"NP:CompositeFrame:CF:1\" version=\"1\">\n      <frames>\n        <ResourceFrame id=\"NP:ResourceFrame:RF:1\" version=\"1\">\n          <codespaces>\n            <Codespace id=\"NP:Codespace:NP\">\n              <Xmlns>NP</Xmlns>\n              <XmlnsUrl>http://www.nordicprofile.eu/ns/np</XmlnsUrl>\n              <Description>NP codespace</Description>\n            </Codespace>\n          </codespaces>\n        </ResourceFrame>\n        <ServiceCalendarFrame id=\"NP:ServiceCalendarFrame:SCF:1\" version=\"1\">\n          <operatingDays>\n            <OperatingDay id=\"NP:OperatingDay:2026-02-23\" version=\"1\">\n              <CalendarDate>2026-02-23</CalendarDate>\n            </OperatingDay>\n          </operatingDays>\n        </ServiceCalendarFrame>\n        <TimetableFrame id=\"NP:TimetableFrame:TTF:1\" version=\"1\">\n          <vehicleJourneys>\n            <ServiceJourney id=\"NP:ServiceJourney:SJ:1\" version=\"1\"/>\n            <DatedServiceJourney id=\"NP:DatedServiceJourney:DSJ:1\" version=\"1\">\n              <ServiceJourneyRef ref=\"NP:ServiceJourney:SJ:1\"/>\n              <OperatingDayRef ref=\"NP:OperatingDay:2026-02-23\"/>\n            </DatedServiceJourney>\n          </vehicleJourneys>\n        </TimetableFrame>\n        <VehicleScheduleFrame id=\"NP:VehicleScheduleFrame:VSF:1\" version=\"1\">\n          <blocks>\n            <!-- TrainBlock is represented as a Block element with rail semantics in this profile -->\n            <Block id=\"NP:TrainBlock:TB:1\" version=\"1\">\n              <Name>TrainBlock TB:1</Name>\n              <journeys>\n                <VehicleJourneyRef ref=\"NP:ServiceJourney:SJ:1\"/>\n              </journeys>\n            </Block>\n          </blocks>\n        </VehicleScheduleFrame>\n      </frames>\n    </CompositeFrame>\n  </dataObjects>\n</PublicationDelivery>\n"
+    }
+   ],
+   "xsd": "xsd/netex_part_2/part2_vehicleService/netex_vehicleService_version.xsd",
+   "nordicScope": null,
+   "members": [],
+   "frames": [
+    "VehicleScheduleFrame"
+   ]
+  },
+  "TrainNumber": {
+   "name": "TrainNumber",
+   "purpose": "A **TrainNumber** represents a railway-specific service number advertised to passengers (e.g. train 41 Oslo\u2013Bergen). In the Nordic Profile, train numbers are typically referenced via JourneyPart rather than directly on ServiceJourney, where PrivateCode/PublicCode is preferred for the journey-level identifier.",
+   "notes": "### 5d. Profile-Specific Notes\n\n- **NP (railway):** Train numbers are used for long-distance and regional rail. A ServiceJourney may have multiple JourneyParts, each with its own TrainNumber (e.g. when a train splits/joins).\n- For bus, tram, metro: Use `Line/PublicCode` or `ServiceJourney/PrivateCode` instead.",
+   "doc": "objects/TrainNumber/Description_TrainNumber.md",
+   "examples": [
+    {
+     "file": "objects/TrainNumber/Example_TrainNumber_NP.xml",
+     "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!-- NP example: TrainNumber for railway service -->\n<TrainNumber xmlns=\"http://www.netex.org.uk/netex\" version=\"any\" id=\"SJN:TrainNumber:41\">\n    <ForAdvertisement>41</ForAdvertisement>\n</TrainNumber>\n"
+    }
+   ],
+   "xsd": "xsd/netex_part_2/part2_journeyTimes/netex_vehicleJourney_version.xsd",
+   "transmodel": "https://w3id.org/transmodel/xmi/EAID_181AB2C6_6F6A_45f1_98EA_CEF8A75248F2",
+   "nordicScope": "NP",
+   "members": [
+    [
+     "@id",
+     "1..1"
+    ],
+    [
+     "@version",
+     "1..1"
+    ],
+    [
+     "ForAdvertisement",
+     "0..1"
+    ]
+   ],
+   "frames": [
+    "TimetableFrame"
+   ]
+  },
+  "VehicleType": {
+   "name": "VehicleType",
+   "purpose": "A **VehicleType** represents a typified vehicle configuration (model or series) defining reusable characteristics such as capacity, dimensions, propulsion, and accessibility features. It is not an individual vehicle but a template referenced by multiple Vehicle instances. VehicleTypes are defined in the ResourceFrame and referenced via VehicleTypeRef from Vehicle elements or ServiceJourneys.",
+   "notes": "### 5a. Consistency Rules\n\n- VehicleType must be defined in a ResourceFrame before being referenced by Vehicle or ServiceJourney elements.\n- VehicleType should remain generic \u2014 do not include individual identifiers (registration numbers) or line-specific details.\n\n### 5b. Validation Requirements\n\n- **Name is mandatory** \u2014 every VehicleType must have a descriptive name.\n- **@id and @version are mandatory** \u2014 follow codespace conventions (e.g., `NP:VehicleType:bus_12m`).\n\n### 5c. Common Pitfalls\n\n> [!WARNING]\n> - **VehicleType vs. Vehicle confusion**: VehicleType is a reusable template (shared characteristics); Vehicle is a specific physical unit. Define the type once and reference it from multiple vehicles.\n> - **Including infrastructure data**: Platform gaps and stop-specific measurements belong to StopPlace/Quay objects, not VehicleType.",
+   "doc": "objects/VehicleType/Description_VehicleType.md",
+   "examples": [
+    {
+     "file": "objects/VehicleType/Example_VehicleType.xml",
+     "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<PublicationDelivery xmlns=\"http://www.netex.org.uk/netex\" version=\"2.0\">\n  <PublicationTimestamp>2026-03-18T00:00:00Z</PublicationTimestamp>\n  <ParticipantRef>NP</ParticipantRef>\n  <dataObjects>\n    <ResourceFrame id=\"NP:ResourceFrame:vt:1\" version=\"1\">\n      <vehicleTypes>\n        <VehicleType id=\"NP:VehicleType:bus_12m\" version=\"1\">\n          <Name>Standard 12m Bus</Name>\n          <PropulsionType>combustion</PropulsionType>\n          <PassengerCapacity id=\"NP:PassengerCapacity:bus_12m\" version=\"1\">\n            <SeatingCapacity>45</SeatingCapacity>\n            <StandingCapacity>30</StandingCapacity>\n            <WheelchairPlaceCapacity>2</WheelchairPlaceCapacity>\n          </PassengerCapacity>\n          <Length>12.0</Length>\n          <Width>2.55</Width>\n          <Height>3.2</Height>\n        </VehicleType>\n      </vehicleTypes>\n    </ResourceFrame>\n  </dataObjects>\n</PublicationDelivery>\n"
+    }
+   ],
+   "xsd": "xsd/netex_framework/netex_reusableComponents/netex_vehicleType_version.xsd",
+   "transmodel": "https://w3id.org/transmodel/xmi/EAID_E53B2445_877E_4b95_8FA1_FCAE94298789",
+   "nordicScope": "NP",
+   "members": [
+    [
+     "@id",
+     "1..1"
+    ],
+    [
+     "@version",
+     "1..1"
+    ],
+    [
+     "Name",
+     "1..1"
+    ],
+    [
+     "Description",
+     "0..1"
+    ],
+    [
+     "PropulsionType",
+     "0..1"
+    ],
+    [
+     "SeatedCapacity",
+     "0..1"
+    ],
+    [
+     "StandingCapacity",
+     "0..1"
+    ],
+    [
+     "WheelchairCapacity",
+     "0..1"
+    ],
+    [
+     "Length",
+     "0..1"
+    ],
+    [
+     "Width",
+     "0..1"
+    ],
+    [
+     "Height",
+     "0..1"
+    ]
+   ],
+   "frames": [
+    "ResourceFrame"
+   ]
+  },
+  "Vehicle": {
+   "name": "Vehicle",
+   "purpose": "A **Vehicle** represents a specific physical vehicle in the fleet used to operate public transport services. It links to a VehicleType that defines general characteristics (capacity, dimensions) and optionally to the Operator responsible for the vehicle. Vehicles are defined in the ResourceFrame and may be referenced from DatedServiceJourney or Block assignments to indicate which physical vehicle operates a service.",
+   "notes": "### 5a. Consistency Rules\n\n- Vehicle must be defined in a ResourceFrame before being referenced by operational elements.\n- VehicleTypeRef must resolve to an existing VehicleType in the same dataset.\n\n### 5b. Validation Requirements\n\n- **VehicleTypeRef is mandatory** \u2014 every Vehicle must reference a VehicleType.\n- **@id and @version are mandatory** \u2014 follow codespace conventions (e.g., `NP:Vehicle:1001`).\n\n### 5c. Common Pitfalls\n\n> [!WARNING]\n> - **Vehicle vs. VehicleType confusion**: Vehicle is a specific physical unit (identified by registration number); VehicleType is a reusable template defining characteristics shared across many vehicles.\n> - **Missing VehicleTypeRef**: A Vehicle without a type reference cannot provide capacity or dimensional information.",
+   "doc": "objects/Vehicle/Description_Vehicle.md",
+   "examples": [
+    {
+     "file": "objects/Vehicle/Example_Vehicle.xml",
+     "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<PublicationDelivery xmlns=\"http://www.netex.org.uk/netex\" version=\"2.0\">\n  <PublicationTimestamp>2026-03-18T00:00:00Z</PublicationTimestamp>\n  <ParticipantRef>NP</ParticipantRef>\n  <dataObjects>\n    <ResourceFrame id=\"NP:ResourceFrame:vehicles:1\" version=\"1\">\n      <vehicles>\n        <!-- Example 1: Standard Vehicle Definition -->\n        <Vehicle id=\"NP:Vehicle:1001\" version=\"1\">\n          <RegistrationNumber>AB12345</RegistrationNumber>\n          <VehicleTypeRef ref=\"NP:VehicleType:BusStandard\"/>\n        </Vehicle>\n        <!-- Example 2: Vehicle with Operator Association -->\n        <Vehicle id=\"NP:Vehicle:2001\" version=\"1\">\n          <RegistrationNumber>EV56789</RegistrationNumber>\n          <OperatorRef ref=\"NP:Operator:OP100\"/>\n          <VehicleTypeRef ref=\"NP:VehicleType:ElectricBus\"/>\n        </Vehicle>\n      </vehicles>\n    </ResourceFrame>\n  </dataObjects>\n</PublicationDelivery>\n"
+    }
+   ],
+   "xsd": "xsd/netex_framework/netex_reusableComponents/netex_vehicle_version.xsd",
+   "transmodel": "https://w3id.org/transmodel/xmi/EAID_F5929D08_CACB_4e7f_B76E_C992EBE7E9EB",
+   "nordicScope": "NP",
+   "members": [
+    [
+     "@id",
+     "1..1"
+    ],
+    [
+     "@version",
+     "1..1"
+    ],
+    [
+     "RegistrationNumber",
+     "0..1"
+    ],
+    [
+     "OperatorRef/@ref",
+     "0..1"
+    ],
+    [
+     "VehicleTypeRef/@ref",
+     "1..1"
+    ]
+   ],
+   "frames": [
+    "ResourceFrame"
+   ]
+  },
+  "Operator": {
+   "name": "Operator",
+   "purpose": "The **Operator** represents an organization that provides public transport services under contract with an Authority. It is a core organizational entity that identifies the legal or commercial entity responsible for executing transport operations, including the operation of lines, schedules, and individual journeys. Operators enable the separation of network planning (Authority responsibility) from service delivery (Operator responsibility).",
+   "notes": "### 5a. Consistency Rules\n- An Operator should have a single, unique Name within the NeTEx dataset to avoid confusion in service delivery and contracts.\n- If an Operator is referenced by multiple Lines or ServiceJourneys, all references must use the same Operator ID to maintain referential consistency.\n- An Operator must be defined in the ResourceFrame before it is referenced in any ServiceFrame elements (Lines, Routes, ServiceJourneys).\n\n### 5b. Validation Requirements\n- **Name is mandatory** \u2013 All Operators must have a Name element; ShortName is optional but recommended for UI consistency.\n- **ID format must follow codespace conventions** \u2013 e.g., `NP:Operator:OP1` where \"NP\" is the codespace prefix.\n- **AuthorityRef should exist** \u2013 While technically optional, unassigned Operators create network governance ambiguity; recommended to include.\n- **No duplicate Operator IDs** \u2013 Each Operat",
+   "doc": "objects/Operator/Description_Operator.md",
+   "examples": [
+    {
+     "file": "objects/Operator/Example_Operator_NP.xml",
+     "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<PublicationDelivery xmlns=\"http://www.netex.org.uk/netex\" version=\"2.0\">\n  <PublicationTimestamp>2026-03-17T12:00:00Z</PublicationTimestamp>\n  <ParticipantRef>NP</ParticipantRef>\n  <dataObjects>\n    <ResourceFrame id=\"NP:ResourceFrame:operators:1\" version=\"1\">\n      <organisations>\n        <Operator id=\"NP:Operator:331\" version=\"1\">\n          <CompanyNumber>974208849</CompanyNumber>\n          <Name>Boreal Sj\u00f8</Name>\n          <LegalName>Boreal Sj\u00f8 AS</LegalName>\n          <ContactDetails>\n            <Phone>+4791555888</Phone>\n            <Url>https://boreal.no</Url>\n          </ContactDetails>\n          <OrganisationType>operator</OrganisationType>\n          <CustomerServiceContactDetails>\n            <Email>post.sjo@boreal.no</Email>\n            <Phone>+4791555888</Phone>\n            <Url>https://boreal.no</Url>\n          </CustomerServiceContactDetails>\n        </Operator>\n      </organisations>\n    </ResourceFrame>\n  </dataObjects>\n</PublicationDelivery>\n"
+    }
+   ],
+   "xsd": "xsd/netex_framework/netex_reusableComponents/netex_transportOrganisation_version.xsd",
+   "transmodel": "https://w3id.org/transmodel/xmi/EAID_F82ACB80_56F2_4274_B9B9_A2A77E83A158",
+   "siri": {
+    "services": [
+     "SIRI_ET",
+     "SIRI_VM",
+     "SIRI_SX",
+     "SIRI_FM"
+    ],
+    "via": "Via OperatorRef in all services"
+   },
+   "nordicScope": "NP",
+   "members": [
+    [
+     "@id",
+     "1..1"
+    ],
+    [
+     "@version",
+     "1..1"
+    ],
+    [
+     "CompanyNumber",
+     "0..1"
+    ],
+    [
+     "Name",
+     "1..1"
+    ],
+    [
+     "LegalName",
+     "0..1"
+    ],
+    [
+     "ContactDetails",
+     "0..1"
+    ],
+    [
+     "Phone",
+     "0..1"
+    ],
+    [
+     "Url",
+     "0..1"
+    ],
+    [
+     "OrganisationType",
+     "0..1"
+    ],
+    [
+     "CustomerServiceContactDetails",
+     "0..1"
+    ],
+    [
+     "Email",
+     "0..1"
+    ],
+    [
+     "Phone",
+     "0..1"
+    ],
+    [
+     "Url",
+     "0..1"
+    ]
+   ],
+   "frames": [
+    "ResourceFrame"
+   ]
+  },
+  "Authority": {
+   "name": "Authority",
+   "purpose": "An **Authority** is a public transport organization responsible for planning, organizing, and managing public transport services within a specific geographical area. It defines service requirements, manages contracts with Operators, oversees fare structures, and ensures compliance with regulations and service standards.",
+   "notes": "### 5a. Consistency Rules\n\n- An Authority is typically the organizational parent of multiple Operators. Each Operator contract should reference the responsible Authority.\n- If a ResponsibilitySetRef is used, it must define clear role boundaries between the Authority (planning, procurement) and Operators (service delivery).\n\n### 5b. Validation Requirements\n\n- Name must be present and non-empty.\n- If ResponsibilitySetRef is used, it must point to an existing ResponsibilitySet object.\n- All identifiers must follow the codespace naming convention (e.g., `NP:Authority:AUTH1`).\n\n### 5c. Common Pitfalls\n\n> [!WARNING]\n> - **Mistake:** Assuming an Authority directly operates services.  \n>   **Correction:** Authorities plan and manage services; Operators are contracted to provide them.\n> - **Mistake:** Confusing Authority with Operator roles.  \n>   **Correction:** Authority = regulatory/planning b",
+   "doc": "objects/Authority/Description_Authority.md",
+   "examples": [
+    {
+     "file": "objects/Authority/Example_Authority_NP.xml",
+     "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<PublicationDelivery xmlns=\"http://www.netex.org.uk/netex\" version=\"2.0\">\n  <PublicationTimestamp>2026-03-17T12:00:00Z</PublicationTimestamp>\n  <ParticipantRef>NP</ParticipantRef>\n  <dataObjects>\n    <ResourceFrame id=\"NP:ResourceFrame:authorities:1\" version=\"1\">\n      <organisations>\n        <Authority id=\"NP:Authority:AKT_ID\" version=\"1\">\n          <CompanyNumber>991776524</CompanyNumber>\n          <Name>Agder Kollektivtrafikk AS</Name>\n          <LegalName>AKT AS</LegalName>\n          <ContactDetails>\n            <Phone>+4738038300</Phone>\n            <Url>https://www.akt.no</Url>\n          </ContactDetails>\n          <OrganisationType>authority</OrganisationType>\n        </Authority>\n      </organisations>\n    </ResourceFrame>\n  </dataObjects>\n</PublicationDelivery>\n"
+    }
+   ],
+   "xsd": "xsd/netex_framework/netex_reusableComponents/netex_transportOrganisation_version.xsd",
+   "transmodel": "https://w3id.org/transmodel/xmi/EAID_757087B4_8BD4_45f0_9C32_19B74E720E22",
+   "nordicScope": "NP",
+   "members": [
+    [
+     "@id",
+     "1..1"
+    ],
+    [
+     "@version",
+     "1..1"
+    ],
+    [
+     "Name",
+     "1..1"
+    ],
+    [
+     "LegalName",
+     "0..1"
+    ],
+    [
+     "CompanyNumber",
+     "0..1"
+    ],
+    [
+     "ContactDetails",
+     "0..1"
+    ],
+    [
+     "Phone",
+     "0..1"
+    ],
+    [
+     "Url",
+     "0..1"
+    ],
+    [
+     "OrganisationType",
+     "0..1"
+    ]
+   ],
+   "frames": [
+    "ResourceFrame"
+   ]
+  },
+  "FlexibleServiceProperties": {
+   "name": "FlexibleServiceProperties",
+   "purpose": "The **FlexibleServiceProperties** defines the scheduling and operational characteristics of a flexible (demand-responsive) transport service. It specifies validity periods and service parameters for journeys that do not follow fixed routes or timetables, such as dial-a-ride or on-demand services.",
+   "notes": "### 5a. Consistency Rules\n\n- The ValidBetween period must be logically consistent: `FromDate` must precede `ToDate`.\n- FlexibleServiceProperties should only be assigned to journeys or lines that actually operate as flexible/demand-responsive services.\n\n### 5b. Validation Requirements\n\n- **@id is mandatory** -- must follow the NeTEx identifier pattern.\n- **@version is mandatory** -- must be provided for change tracking.\n- **FromDate must precede ToDate** -- when ValidBetween is present, the date range must be logically valid.\n\n### 5c. Common Pitfalls\n\n> [!WARNING]\n> - **Applying to fixed-route services**: FlexibleServiceProperties should not be used for regular scheduled services with fixed routes and timetables.\n> - **Overlapping validity periods**: Avoid assigning multiple FlexibleServiceProperties with overlapping ValidBetween ranges to the same service.",
+   "doc": "objects/FlexibleServiceProperties/Description_FlexibleServiceProperties.md",
+   "examples": [],
+   "xsd": "xsd/netex_part_2/part2_journeyTimes/netex_flexibleService_version.xsd",
+   "transmodel": "https://w3id.org/transmodel/xmi/EAID_8F231CBA_F752_4e47_BE7E_CAE55C9E3191",
+   "nordicScope": "NP",
+   "members": [
+    [
+     "@id",
+     "1..1"
+    ],
+    [
+     "@version",
+     "1..1"
+    ],
+    [
+     "BookingMethods",
+     "0..1"
+    ],
+    [
+     "BookingAccess",
+     "0..1"
+    ],
+    [
+     "BookWhen",
+     "0..1"
+    ],
+    [
+     "LatestBookingTime",
+     "0..1"
+    ]
+   ],
+   "frames": [
+    "ServiceFrame"
+   ]
+  },
+  "Network": {
+   "name": "Network",
+   "purpose": "A **Network** represents a branded, passenger-facing public transport network consisting of multiple Lines operated under a common identity (e.g., \"Metro de Lyon\", \"TBM Bordeaux\", \"Ruter Oslo\"). It extends GroupOfLines by adding an organisational reference (the Authority or Operator responsible) and optional tariff zone associations, making it the top-level marketing entity that riders interact with.",
+   "notes": "### 5a. Consistency Rules\n\n- A Line should generally belong to only one Network within a single dataset to avoid ambiguity in passenger-facing systems.\n- When both `members` (direct LineRefs) and `groupsOfLines` are used, a Line may appear in both \u2014 the Network owns all referenced Lines directly or transitively through groups.\n- The AuthorityRef must resolve to an Authority defined in ResourceFrame.\n\n### 5b. Validation Requirements\n\n- **Name is mandatory** \u2014 a Network without a name cannot be presented to passengers.\n- **@id and @version are mandatory** \u2014 follow codespace conventions (e.g., `FR:Network:IDFM`).\n\n### 5c. Common Pitfalls\n\n> [!WARNING]\n> - **Confusing Network with GroupOfLines**: Network is a subclass of GroupOfLines that adds organisational ownership (AuthorityRef) and tariff zones. Use Network for passenger-facing branded networks; use GroupOfLines for internal administrat",
+   "doc": "objects/Network/Description_Network.md",
+   "examples": [],
+   "xsd": "xsd/netex_part_1/part1_networkDescription/netex_line_version.xsd",
+   "transmodel": "https://w3id.org/transmodel/xmi/EAID_5A5683C6_C1B9_431c_BE09_FA23AABB69DC",
+   "nordicScope": "NP",
+   "members": [
+    [
+     "@id",
+     "1..1"
+    ],
+    [
+     "@version",
+     "1..1"
+    ],
+    [
+     "Name",
+     "1..1"
+    ],
+    [
+     "Description",
+     "0..1"
+    ],
+    [
+     "TransportMode",
+     "0..1"
+    ],
+    [
+     "AuthorityRef/@ref",
+     "0..1"
+    ],
+    [
+     "LineRef/@ref",
+     "0..n"
+    ],
+    [
+     "GroupOfLinesRef/@ref",
+     "0..n"
+    ],
+    [
+     "TariffZoneRef/@ref",
+     "0..n"
+    ]
+   ],
+   "frames": []
+  },
+  "GroupOfLines": {
+   "name": "GroupOfLines",
+   "purpose": "A **GroupOfLines** organizes multiple Line objects into a logical set within a ServiceFrame for common management, branding, distribution, or filtering. It does not create new Lines \u2014 it only references existing ones, providing a grouping mechanism for administrative and presentation purposes.",
+   "notes": "### 5a. Consistency Rules\n\n- All Lines referenced by LineRef must be defined in the same ServiceFrame before being referenced.\n- Use consistent codespace conventions for all identifiers (e.g., `NP:GroupOfLines:1`).\n\n### 5b. Validation Requirements\n\n- **members is mandatory** with at least one LineRef \u2014 an empty group is invalid.\n- **@id and @version are mandatory** \u2014 follow codespace conventions.\n- **All LineRef entries must resolve** to existing Line objects within the dataset.\n\n### 5c. Common Pitfalls\n\n> [!WARNING]\n> - **Creating Lines through GroupOfLines**: GroupOfLines only references existing Lines; it does not define them. Lines must be created separately in the ServiceFrame.\n> - **Empty members container**: A GroupOfLines without any LineRef entries serves no purpose and should be removed.",
+   "doc": "objects/GroupOfLines/Description_GroupOfLines.md",
+   "examples": [
+    {
+     "file": "objects/GroupOfLines/Example_GroupOfLines.xml",
+     "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<PublicationDelivery xmlns=\"http://www.netex.org.uk/netex\" version=\"2.0\">\n    <PublicationTimestamp>2026-03-04T00:00:00Z</PublicationTimestamp>\n    <ParticipantRef>NP</ParticipantRef>\n    <dataObjects>\n        <CompositeFrame id=\"NP:CompositeFrame:1\" version=\"1\">\n            <frames>\n                <ServiceFrame id=\"NP:ServiceFrame:1\" version=\"1\">\n                    <lines>\n                        <Line id=\"NP:Line:100\" version=\"1\">\n                            <Name>Example Line 100</Name>\n                            <TransportMode>bus</TransportMode>\n                        </Line>\n                        <Line id=\"NP:Line:200\" version=\"1\">\n                            <Name>Example Line 200</Name>\n                            <TransportMode>bus</TransportMode>\n                        </Line>\n                    </lines>\n                    <groupsOfLines>\n                        <GroupOfLines id=\"NP:GroupOfLines:1\" version=\"1\" responsibilitySetRef=\"NP:ResponsibilitySet:Test\">\n                            <Name>Example Group of Lines</Name>\n                            <members>\n                                <LineRef ref=\"NP:Line:100\" version=\"1\"/>\n                                <LineRef ref=\"NP:Line:200\" version=\"1\"/>\n                            </members>\n                        </GroupOfLines>\n                    </groupsOfLines>\n                </ServiceFrame>\n            </frames>\n        </CompositeFrame>\n    </dataObjects>\n</PublicationDelivery>\n"
+    }
+   ],
+   "xsd": "xsd/netex_part_1/part1_networkDescription/netex_line_version.xsd",
+   "transmodel": "https://w3id.org/transmodel/xmi/EAID_16B7E341_F7C1_40cb_B209_788B4D5EFBF3",
+   "siri": {
+    "services": [
+     "SIRI_ET",
+     "SIRI_SX"
+    ],
+    "via": "Via GroupOfLinesRef (ET, mandatory for replacements), NetworkRef (SX AffectedNetwork)"
+   },
+   "nordicScope": "NP",
+   "members": [
+    [
+     "@id",
+     "1..1"
+    ],
+    [
+     "@version",
+     "1..1"
+    ],
+    [
+     "Name",
+     "0..1"
+    ],
+    [
+     "ShortName",
+     "0..1"
+    ],
+    [
+     "Description",
+     "0..1"
+    ],
+    [
+     "PrivateCode",
+     "0..1"
+    ],
+    [
+     "LineRef/@ref",
+     "1..n"
+    ]
+   ],
+   "frames": [
+    "ServiceFrame"
+   ]
+  }
+ },
+ "guides": {
+  "GetStarted": {
+   "title": "\ud83d\ude80 Get Started with NeTEx",
+   "file": "guides/GetStarted/GetStarted_Guide.md",
+   "intro": "This guide is for anyone working with public transport data \u2014 whether you're a developer integrating timetable feeds, a data manager at a transport authority, or an analyst exploring how NeTEx structures information. Public transport systems across Europe need to exchange planned data \u2014 timetables, stop infrastructure, fares, vehicle schedules \u2014 between authorities, operators, and journey planners. [NeTEx](https://github.com/NeTEx-CEN/NeTEx) provides a single, standardised XML format for all of this, eliminating custom integrations and making data interoperable across borders."
+  },
+  "HowToBuildATimetable": {
+   "title": "\ud83d\udd50 How to Build a Timetable",
+   "file": "guides/HowToBuildATimetable/HowToBuildATimetable_Guide.md",
+   "intro": "You know how to plan a route: which stops a vehicle serves, in what order, and when it departs. This guide shows you how to express that knowledge in NeTEx \u2014 the European XML standard for exchanging public transport data. We'll build a timetable step by step, starting with concepts you already know and showing the NeTEx objects that represent them. By the end, you'll have a complete picture of how stops, lines, patterns, and journeys fit together."
+  },
+  "StopInfrastructure": {
+   "title": "\ud83d\ude8f Stop Infrastructure \u2014 From Timetable to Platform",
+   "file": "guides/StopInfrastructure/StopInfrastructure_Guide.md",
+   "intro": "One of NeTEx's most important \u2014 and most confusing \u2014 design decisions is the separation of **logical stops** from **physical stops**. The timetable doesn't care about platform numbers or GPS coordinates; it only knows that journey X stops at point Y. The physical infrastructure \u2014 station buildings, platforms, accessibility features \u2014 lives in a completely separate layer. The bridge between these worlds is **PassengerStopAssignment**."
+  },
+  "Calendar": {
+   "title": "\ud83d\udcc5 Calendar \u2014 When Services Operate",
+   "file": "guides/Calendar/Calendar_Guide.md",
+   "intro": "A timetable answers two questions: *what runs?* and *when does it run?* The journey lifecycle guides cover the first question (Line \u2192 Route \u2192 JourneyPattern \u2192 ServiceJourney). This guide covers the second \u2014 the calendar model that determines which dates a service operates on, and how to handle exceptions like holidays. In this guide you will learn:\n- \ud83d\uddd3\ufe0f The **date-based** model: **OperatingDay** + **DatedServiceJourney** (recommended starting point)\n- \ud83e\udde9 The **pattern-based** model: **DayType**, **OperatingPeriod**, **DayTypeAssignment**\n- \ud83d\udd17 How the two mechanisms relate and work together\n- \ud83d\udeab How to model **exceptions** (holidays, one-off closures) using `isAvailable=false`\n- \ud83d\udcdd Worked XML examples for each scenario"
+  },
+  "PassengerInformation": {
+   "title": "\ud83d\udce2 Passenger Information \u2014 Displays, Notices & Flexible Services",
+   "file": "guides/PassengerInformation/PassengerInformation_Guide.md",
+   "intro": "Beyond the core timetable, passengers need contextual information: what does the front of the bus say? Are there special conditions for this stop? Is this a booking-required service? NeTEx handles these through a set of \"decoration\" objects that are **defined once centrally** and **referenced from journeys and stops**. In this guide you will learn:\n- \ud83d\ude8c How DestinationDisplay controls vehicle signage at each stop\n- \ud83d\udccb How Notice and NoticeAssignment add textual information to journeys\n- \ud83d\udcf1 How FlexibleServiceProperties marks demand-responsive services\n- \ud83c\udfa8 The define-once, reference-many pattern shared by all three"
+  },
+  "Interchange": {
+   "title": "\ud83d\udd04 Interchange & InterchangeOnly Guide",
+   "file": "guides/Interchange/Interchange_Guide.md",
+   "intro": "When passengers transfer between services \u2014 say from a bus to a train \u2014 the connection needs to be planned, communicated, and sometimes guaranteed. NeTEx models these transfers using **ServiceJourneyInterchange** and optionally marks stops that exist *only* for transferring with `StopUse = interchangeOnly`. This guide explains when and how to model planned interchanges, with practical examples covering both minimal and full-featured configurations."
+  },
+  "VehicleScheduling": {
+   "title": "\ud83d\ude86 Vehicle Scheduling \u2014 Blocks, Vehicles & Fleet Assignment",
+   "file": "guides/VehicleScheduling/VehicleScheduling_Guide.md",
+   "intro": "Once timetables are planned, the operational question becomes: *which vehicle runs which journeys?* Vehicle scheduling ties fleet management to the timetable, grouping journeys into **blocks** (the work a single vehicle does in a day) and linking them to physical **vehicles** and their **types**. In this guide you will learn:\n- \ud83d\ude8c The difference between VehicleType and Vehicle\n- \ud83d\udce6 How Block/TrainBlock groups journeys into vehicle duties\n- \ud83d\udd17 How BlockRef connects the timetable to vehicle operations\n- \ud83d\udd13 How this relates to the separation of concerns between domains"
+  },
+  "RollingStock": {
+   "title": "\ud83d\ude82 Rolling Stock \u2014 Linking Services to Trains",
+   "file": "guides/RollingStock/RollingStock_Guide.md",
+   "intro": "In railway NeTEx, a \"vehicle\" is not a single atomic thing. A train departing Bergen for Oslo may consist of an electric **locomotive**, four **passenger carriages**, a **rest car**, and three additional **coaches** \u2014 all coupled together into a single formation that operates as one unit. This guide explains how NeTEx models this reality: from the abstract service the passenger sees, through the dated operational assignment, down to the physical composition of the train."
+  }
+ }
+}

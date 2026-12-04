@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Shared NeTEx Profile</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+html,body{margin:0}
+body{padding-block:0}
+img{max-width:100%}
+/* Layout: documentation workbench. Filter rail left, results right, grouped by NeTEx frame like a delivery file. */
+:root{
+  --bg:#F4F6F9; --surface:#FFFFFF; --sunk:#EBEFF4; --ink:#14202E; --muted:#5A6675; --line:#D9DFE7;
+  --accent:#1F4E8C; --accent-soft:#E3ECF8; --ext:#9A6A00; --ext-soft:#FBF0D6;
+  --ok:#2E7D4F; --ok-soft:#E2F2E8; --pend:#7A8594; --pend-soft:#EEF1F4;
+  --code-bg:#0F1A27; --code-fg:#D6E2F0; --c-tag:#7FB4FF; --c-attr:#F2C46B; --c-val:#9FE0A8; --c-com:#7D8CA0;
+  --f-head:"IBM Plex Sans Condensed","Arial Narrow",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0E141B; --surface:#151D27; --sunk:#1B2531; --ink:#E4EAF1; --muted:#97A3B2; --line:#2A3543;
+  --accent:#8AB2EC; --accent-soft:#1D2E47; --ext:#F0BE4E; --ext-soft:#3A2E12;
+  --ok:#7FD3A0; --ok-soft:#173326; --pend:#9AA5B3; --pend-soft:#212B37;
+  --code-bg:#0A1018; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E141B; --surface:#151D27; --sunk:#1B2531; --ink:#E4EAF1; --muted:#97A3B2; --line:#2A3543;
+  --accent:#8AB2EC; --accent-soft:#1D2E47; --ext:#F0BE4E; --ext-soft:#3A2E12;
+  --ok:#7FD3A0; --ok-soft:#173326; --pend:#9AA5B3; --pend-soft:#212B37;
+  --code-bg:#0A1018; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+footer,.src,.guide{overflow-wrap:anywhere}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 var(--f-body);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+a{color:var(--accent)}
+code,.mono{font-family:var(--f-mono);font-size:.86em}
+h1,h2,h3,h4{font-family:var(--f-head);text-wrap:balance;margin:0;line-height:1.2}
+.wrap{max-width:1280px;margin:0 auto}
+header.top{padding-block:28px 18px;display:flex;flex-direction:column;gap:10px}
+.eyebrow{font:600 12px/1 var(--f-body);letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+h1{font-size:clamp(26px,4vw,36px);font-weight:700}
+.lede{max-width:72ch;color:var(--muted);margin:0}
+.draft{display:flex;gap:10px;align-items:flex-start;background:var(--ext-soft);border:1px solid color-mix(in srgb,var(--ext) 35%,transparent);border-radius:8px;padding:10px 14px;max-width:96ch;font-size:14px}
+.draft b{color:var(--ext)}
+nav.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-top:6px}
+nav.tabs button{font:600 14px var(--f-body);background:none;border:0;border-bottom:3px solid transparent;color:var(--muted);padding:10px 14px;cursor:pointer}
+nav.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+nav.tabs button:focus-visible,button:focus-visible,input:focus-visible+span,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.layout{display:grid;grid-template-columns:300px minmax(0,1fr);gap:28px;padding-block:22px 60px}
+@media (max-width:860px){.layout{grid-template-columns:1fr}}
+aside{display:flex;flex-direction:column;gap:22px;align-self:start;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;padding-right:4px}
+@media (max-width:860px){aside{position:static;max-height:none}}
+.group h3{font-size:13px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-family:var(--f-body);font-weight:600;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+.group h3 button{font:500 12px var(--f-body);text-transform:none;letter-spacing:0;background:none;border:0;color:var(--accent);cursor:pointer;padding:0}
+.tierlabel{font-size:12px;color:var(--muted);margin:10px 0 4px}
+.check{display:flex;gap:9px;align-items:flex-start;padding:6px 8px;border-radius:6px;cursor:pointer;font-size:14px;line-height:1.35}
+.check:hover{background:var(--sunk)}
+.check input{margin-top:2px;accent-color:var(--accent)}
+.check .n{font-family:var(--f-mono);font-size:11px;color:var(--muted);margin-left:auto;padding-left:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{position:relative}
+.chip input{position:absolute;opacity:0}
+.chip span{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 11px;font-size:13px;cursor:pointer}
+.chip input:checked+span{background:var(--accent-soft);border-color:var(--accent);color:var(--ink)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--pend)}
+.dot.mapped{background:var(--ok)} .dot.link{background:var(--ext)}
+.hint{font-size:12.5px;color:var(--muted);margin:8px 0 0}
+main{min-width:0;display:flex;flex-direction:column;gap:26px}
+.summary{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:14px;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:14px}
+.summary b{font:600 20px var(--f-head);color:var(--ink);font-variant-numeric:tabular-nums;margin-right:4px}
+.uc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.uc{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.uc h4{font-size:17px}
+.uc p{margin:0;font-size:14px;color:var(--muted)}
+.actors{font-size:12.5px;color:var(--muted)}
+.tier{display:inline-block;font:600 11px/1 var(--f-body);letter-spacing:.06em;text-transform:uppercase;padding:4px 7px;border-radius:4px;align-self:flex-start}
+.tier.core{background:var(--accent-soft);color:var(--accent)}
+.tier.extended{background:var(--ext-soft);color:var(--ext)}
+section > h2{font-size:22px;margin-bottom:12px}
+.guides{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.guide{border-left:3px solid var(--accent);background:var(--surface);padding:12px 14px;border-radius:0 6px 6px 0;font-size:14px;min-width:0}
+.guide h4{font-size:16px;margin-bottom:4px}
+.guide p{margin:0 0 6px;color:var(--muted)}
+.frame{display:flex;flex-direction:column;gap:8px}
+.frame-h{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:6px}
+.frame-h h3{font-family:var(--f-mono);font-size:15px;font-weight:500;color:var(--accent)}
+.frame-h span{font-size:12.5px;color:var(--muted)}
+details.obj{background:var(--surface);border:1px solid var(--line);border-radius:8px;min-width:0}
+details.obj[open]{border-color:color-mix(in srgb,var(--accent) 40%,var(--line))}
+details.obj summary{list-style:none;cursor:pointer;padding:12px 16px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+details.obj summary::-webkit-details-marker{display:none}
+details.obj summary::before{content:"";width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(-45deg);transition:transform .15s}
+details.obj[open] summary::before{transform:rotate(45deg)}
+.oname{font:600 16px var(--f-mono)}
+.ucbadges{display:flex;flex-wrap:wrap;gap:4px;margin-left:auto}
+.ucb{font-size:11.5px;background:var(--sunk);color:var(--muted);border-radius:4px;padding:2px 7px}
+.obody{padding:0 16px 16px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.ptabs{display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid var(--line)}
+.ptabs button{font:500 13px var(--f-body);background:none;border:0;border-bottom:2px solid transparent;padding:7px 10px;color:var(--muted);cursor:pointer}
+.ptabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+.pane{display:flex;flex-direction:column;gap:12px;min-width:0;font-size:14.5px}
+.pane p{margin:0;max-width:78ch}
+.pane h5{font:600 12px var(--f-body);letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:4px 0 0}
+.pane ul{margin:0;padding-left:20px;max-width:78ch}
+.src{font-size:12.5px;color:var(--muted)}
+pre.xml{background:var(--code-bg);color:var(--code-fg);border-radius:6px;padding:12px 14px;overflow:auto;max-height:420px;font:12.5px/1.5 var(--f-mono);margin:0}
+.xml .t{color:var(--c-tag)} .xml .a{color:var(--c-attr)} .xml .v{color:var(--c-val)} .xml .c{color:var(--c-com);font-style:italic}
+.exsel{display:flex;flex-wrap:wrap;gap:6px}
+.exsel button{font:500 12px var(--f-mono);border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:4px;padding:4px 8px;cursor:pointer}
+.exsel button[aria-pressed="true"]{border-color:var(--accent);color:var(--ink);background:var(--accent-soft)}
+dl.kv{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 16px;margin:0;font-size:14px}
+dl.kv dt{color:var(--muted)} dl.kv dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.tblwrap{overflow-x:auto}
+table{border-collapse:collapse;font-size:13.5px;min-width:100%}
+th,td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--muted);font-size:12px;letter-spacing:.04em;text-transform:uppercase;background:var(--sunk)}
+td.mono{font-family:var(--f-mono);font-size:12.5px}
+.cmp{display:grid;gap:10px}
+.cmpcard{border:1px solid var(--line);border-radius:6px;padding:12px 14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.cmpcard header{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.cmpcard header b{font-family:var(--f-head);font-size:16px}
+.state{font:600 11px/1 var(--f-body);letter-spacing:.05em;text-transform:uppercase;padding:4px 7px;border-radius:4px}
+.state.mapped{background:var(--ok-soft);color:var(--ok)} .state.link{background:var(--ext-soft);color:var(--ext)} .state.pending{background:var(--pend-soft);color:var(--pend)}
+.eu-box{border:1px dashed var(--accent);border-radius:6px;padding:12px 14px;background:color-mix(in srgb,var(--accent-soft) 50%,transparent)}
+.empty{padding:40px 20px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:8px}
+/* How it works */
+.how{padding-block:24px 60px;display:flex;flex-direction:column;gap:30px;max-width:1000px}
+.how p{max-width:75ch;margin:0}
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:stretch}
+@media (max-width:760px){.flow{grid-template-columns:1fr 1fr}}
+@media (max-width:440px){.flow{grid-template-columns:1fr}}
+.step{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px;font-size:14px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.step .k{font:600 11px var(--f-body);letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.step h4{font-size:16px}
+.step p{color:var(--muted);font-size:13.5px}
+pre.tree{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 16px;overflow:auto;font:13px/1.55 var(--f-mono);margin:0;color:var(--ink)}
+pre.tree .cm{color:var(--muted)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media (max-width:760px){.two{grid-template-columns:1fr}}
+.qlist{display:flex;flex-direction:column;gap:8px;padding-left:20px;margin:0}
+.how h2.big{font-size:clamp(24px,3.4vw,32px);margin:6px 0 12px;max-width:26ch}
+.how section>h2{margin-bottom:12px}
+.how section>p+p,.intro-grid p+p{margin-top:10px}
+.intro-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px;align-items:start}
+@media (max-width:760px){.intro-grid{grid-template-columns:1fr}}
+.keyfacts{display:flex;flex-direction:column;gap:10px;border-left:3px solid var(--accent);padding-left:16px;margin-top:28px}
+.keyfacts div{display:flex;gap:10px;align-items:baseline}
+.keyfacts b{font:700 24px var(--f-head);color:var(--accent);min-width:2.6em}
+.keyfacts span{color:var(--muted);font-size:14px}
+.cols3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:760px){.cols3{grid-template-columns:1fr}}
+.pt{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.pt h4{font-size:17px}.pt p{color:var(--muted);font-size:14px}
+.layers{display:flex;flex-direction:column;gap:6px;max-width:860px}
+.layer{display:grid;grid-template-columns:150px minmax(0,1fr);gap:4px 16px;align-items:center;padding:12px 16px;border-radius:6px;border:1px solid var(--line);background:var(--surface)}
+@media (max-width:560px){.layer{grid-template-columns:1fr}}
+.layer .lk{font:600 13px var(--f-body);letter-spacing:.05em;text-transform:uppercase}
+.layer p{color:var(--muted);font-size:14px;grid-column:2}
+@media (max-width:560px){.layer p{grid-column:1}}
+.layer .lc{display:flex;flex-wrap:wrap;gap:6px}
+.layer .lc span{font-size:13px;border:1px solid var(--ext);color:var(--ink);border-radius:999px;padding:2px 10px;background:var(--ext-soft)}
+.layer .lc span.ghost{border-style:dashed;background:none;color:var(--muted)}
+.l-country{border-left:4px solid var(--ext)} .l-country .lk{color:var(--ext)}
+.l-uc{border-left:4px solid var(--ok)} .l-uc .lk{color:var(--ok)}
+.l-core{border-left:4px solid var(--accent);background:var(--accent-soft)} .l-core .lk{color:var(--accent)}
+.l-std{border-left:4px solid var(--muted);background:var(--sunk)} .l-std .lk{color:var(--muted)}
+.caption{font-size:13.5px;color:var(--muted);margin-top:10px!important}
+table.cmp-t th[scope="row"]{background:none;text-transform:none;letter-spacing:0;font-size:14px;color:var(--ink);white-space:nowrap}
+table.cmp-t td{font-size:14px}
+ul.plain{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px;max-width:80ch}
+ol.road{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:10px;max-width:80ch}
+ol.road li::marker{font-family:var(--f-head);font-weight:700;color:var(--accent)}
+.decide{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.decide div{border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:6px;padding:12px 14px;background:var(--surface)}
+.decide b{font-family:var(--f-head);font-size:16px}.decide p{color:var(--muted);font-size:14px;margin-top:4px}
+h3.sub{font-size:18px;margin-bottom:8px}
+footer{color:var(--muted);font-size:12.5px;padding-block:20px 40px;border-top:1px solid var(--line)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+<header class="top">
+  <div class="eyebrow">Concept for the NAPCORE Helpdesk</div>
+  <h1>One shared NeTEx profile documentation</h1>
+  <p class="lede">Written once, maintained together in one place, and extended country by country. This page explains the idea for decision makers, shows a working demo, and describes the technical design.</p>
+  <div class="draft"><b>Draft</b><span>A proposal for discussion, not an agreed profile. The demo uses descriptions, element cardinalities and examples from the Nordic NeTEx documentation and ontology as a working starting point, because that material was available in machine-readable form. We expect the shared profile to differ from it.</span></div>
+  <nav class="tabs" role="tablist">
+    <button role="tab" id="tab-overview" aria-selected="true" data-view="overview">Overview</button>
+    <button role="tab" id="tab-explore" aria-selected="false" data-view="explore">Explorer</button>
+    <button role="tab" id="tab-technical" aria-selected="false" data-view="technical">Technical design</button>
+  </nav>
+</header>
+
+<div id="view-explore" class="layout" hidden>
+  <aside aria-label="Filters">
+    <div class="group">
+      <h3>Use cases <button id="uc-all" type="button">All</button></h3>
+      <div id="uc-list"></div>
+    </div>
+    <div class="group">
+      <h3>Country layers</h3>
+      <div class="chips" id="country-list"></div>
+      <p class="hint">The shared profile is always shown. Selected country layers appear under each object. Countries not yet in the shared documentation are linked or marked as not mapped.</p>
+    </div>
+    <div class="group">
+      <h3>Show</h3>
+      <div class="chips" id="show-list"></div>
+    </div>
+  </aside>
+  <main id="results" aria-live="polite"><div class="empty">Loading profile index…</div></main>
+</div>
+
+<div id="view-overview" class="how">
+<section class="intro-grid">
+  <div>
+    <div class="eyebrow">For decision makers</div>
+    <h2 class="big">Write the profile once, together, and extend it country by country</h2>
+    <p>NeTEx is published as one European standard, but every country that uses it writes its own profile: its own documentation, examples, schema copies and validation rules, hosted on its own site. Much of this work describes the same objects in the same way, written again in a different place.</p>
+    <p>Switzerland is building a new NeTEx profile now. We expect almost all of it to match the Nordic profile. Instead of a second documentation that is nearly identical, we propose one shared documentation that both use, and that other countries can join later.</p>
+  </div>
+  <aside class="keyfacts" aria-label="Key points">
+    <div><b>1</b><span>shared documentation, in one place</span></div>
+    <div><b>Thin</b><span>country layers, holding only real differences</span></div>
+    <div><b>Open</b><span>to every country, joining one at a time</span></div>
+  </aside>
+</section>
+
+<section>
+  <h2>The situation today</h2>
+  <div class="cols3">
+    <div class="pt"><h4>Spread across the internet</h4><p>Profile documentation, XSD copies, examples, code lists and validators live on national sites, wikis and repositories. Finding the current version is hard.</p></div>
+    <div class="pt"><h4>Same work done many times</h4><p>Each country describes ServiceJourney, StopPlace and the calendar again. Small wording differences become differences in data, even where nobody intended them.</p></div>
+    <div class="pt"><h4>Little cross-border use</h4><p>NeTEx is now published on many national access points, but very few use it, and no one we know of uses it across borders. Vendors build and test once per country.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>What we propose</h2>
+  <div class="layers" aria-label="Documentation layers">
+    <div class="layer l-country"><span class="lk">Country layers</span><div class="lc"><span>Nordic</span><span>Switzerland</span><span class="ghost">Next country</span><span class="ghost">More</span></div><p>Only what is truly national: codespaces, local code lists, languages, legal requirements, extra rules.</p></div>
+    <div class="layer l-uc"><span class="lk">Use cases</span><p>Journey planning, stops and accessibility, real-time linking, replacement services, train composition, and more. Users filter the documentation by what they need.</p></div>
+    <div class="layer l-core"><span class="lk">Shared profile</span><p>One description, one set of rules and one set of examples for each object. Written once and maintained together.</p></div>
+    <div class="layer l-std"><span class="lk">NeTEx standard</span><p>Published by CEN. Referenced, never copied or changed by the profile.</p></div>
+  </div>
+  <p class="caption">A reader picks a country and the use cases they need, and sees the shared content with that country's differences marked where they apply.</p>
+</section>
+
+<section>
+  <h2>What changes for a country</h2>
+  <div class="tblwrap"><table class="cmp-t">
+    <thead><tr><th></th><th>Today</th><th>With a shared documentation</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">New profile</th><td>Write a full documentation from scratch or by copying another one</td><td>Review the shared profile and write only the country layer</td></tr>
+      <tr><th scope="row">Changes</th><td>Each country updates its own documents, and copies drift apart</td><td>Shared changes are agreed once and reach all countries; national changes stay in the country layer</td></tr>
+      <tr><th scope="row">Vendors</th><td>Implement and test each national profile separately</td><td>Implement the shared profile once, then handle the listed country differences</td></tr>
+      <tr><th scope="row">Users of the data</th><td>Search several sites to find out what a country's data contains</td><td>One place, with filters for use case and country</td></tr>
+      <tr><th scope="row">Decision rights</th><td>Each country decides for its own profile</td><td>Unchanged for the country layer. The shared profile is decided together</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2>What stays the same</h2>
+  <ul class="plain">
+    <li>CEN publishes and owns NeTEx. The shared documentation explains how to use it day to day; the formal specification remains the reference for tenders and regulatory filings.</li>
+    <li>Each country keeps full control of its own layer and its national requirements.</li>
+    <li>Existing national data does not have to change on day one. Differences are recorded first, then aligned where countries agree to.</li>
+    <li>The Nordic profile is a working starting point, not the answer. We expect the shared profile to look different from today's Nordic profile, and we welcome that.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>How it is run</h2>
+  <div class="cols3">
+    <div class="pt"><h4>One change control board</h4><p>The board for the Nordic profile is being widened with authority and NAP representatives. Countries that join the shared documentation take part in decisions on the shared profile.</p></div>
+    <div class="pt"><h4>Open contribution</h4><p>Anyone can propose a change. Shared changes need the board's approval; country-layer changes need that country's maintainers.</p></div>
+    <div class="pt"><h4>One address</h4><p>The NAPCORE Helpdesk can show the documentation directly, so national access points and vendors find it where they already look for help.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>Roadmap</h2>
+  <ol class="road">
+    <li><b>Shared base.</b> Convert the Nordic documentation into the shared structure. Content specific to one implementer moves into its own layer.</li>
+    <li><b>Switzerland joins.</b> The Swiss team reviews the shared profile and writes the Swiss layer instead of a separate documentation. Changes they need in the shared part go through the board.</li>
+    <li><b>Publish in one place.</b> One public repository, one website, shown in the NAPCORE Helpdesk.</li>
+    <li><b>Next countries.</b> Other countries join one at a time. Until they do, their existing documentation is linked, so no one is left out during the transition.</li>
+    <li><b>European alignment.</b> The European profile (EPIP/EPIAP) can be described in the same structure, as a set of use cases, so national and European requirements are visible side by side.</li>
+  </ol>
+</section>
+
+<section>
+  <h2>Decisions we need</h2>
+  <div class="decide">
+    <div><b>Agree on one documentation</b><p>The Nordic countries and Switzerland agree to maintain one shared documentation rather than two.</p></div>
+    <div><b>Choose where it lives</b><p>A neutral home, for example under TransmodelEcosystem on GitHub, rather than inside one national organisation.</p></div>
+    <div><b>Set the board's mandate</b><p>The widened change control board decides on the shared profile; countries decide on their own layers.</p></div>
+    <div><b>Agree on a licence</b><p>An open licence that every contributing organisation can use.</p></div>
+    <div><b>Name maintainers</b><p>At least one maintainer per participating country, plus shared editors for the common content.</p></div>
+  </div>
+</section>
+</div>
+
+<div id="view-technical" class="how" hidden>
+<section>
+  <div class="eyebrow">For developers and standards experts</div>
+  <h2 class="big">How the shared documentation is built</h2>
+  <p>The documentation is data first. Every object, element, use case and country has a stable ID. Content is written once, links between pieces live in small YAML files, and everything the reader sees (pages, element tables, validation rules, the Helpdesk index) is generated from them.</p>
+</section>
+
+<section>
+  <h2>Design principles</h2>
+  <ul class="plain">
+    <li><b>Write once.</b> A fact about an object lives in exactly one file. A country layer states only how it differs.</li>
+    <li><b>Reference, don't copy.</b> The NeTEx XSD is pinned by version from TransmodelEcosystem/NeTEx and never copied or modified.</li>
+    <li><b>NeTEx names are the IDs.</b> Objects use the exact element name (<code>ServiceJourney</code>), elements use the path relative to the object (<code>dayTypes/DayTypeRef/@ref</code>). The XSD, the ontology and every country layer join on these.</li>
+    <li><b>Hand-written in plain formats.</b> Contributors write Markdown, YAML and XML. RDF, SHACL and JSON are generated.</li>
+    <li><b>Everything checked in CI.</b> Nothing is published unless examples validate and every reference resolves.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Layers and inheritance</h2>
+  <p>Each layer can inherit from another. A country view is the shared profile, then any group layer, then the country layer, applied in that order.</p>
+  <pre class="tree">shared profile (core)
+├── nordic            <span class="cm"># group layer: what NO, SE, FI and DK have in common beyond the core</span>
+│   ├── no            <span class="cm"># national additions, e.g. implementer-specific extensions</span>
+│   ├── se
+│   ├── fi
+│   └── dk
+└── ch                <span class="cm"># Switzerland inherits the core directly</span></pre>
+  <p>If the Nordic and Swiss profiles turn out to share almost everything, most of today's Nordic content moves into the core and the <code>nordic</code> layer stays small. The structure doesn't decide this in advance; the difference report does.</p>
+</section>
+
+<section>
+  <h2>Bringing the scattered parts together</h2>
+  <div class="tblwrap"><table class="cmp-t">
+    <thead><tr><th>Resource</th><th>Today</th><th>In the shared repository</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Profile documentation</th><td>National websites, wikis, PDFs</td><td><code>core/objects/*.md</code> plus <code>layers/&lt;id&gt;/objects/*.md</code> for differences</td></tr>
+      <tr><th scope="row">Element rules and cardinalities</th><td>Tables in documents, spreadsheets</td><td><code>core/requirements/*.yaml</code> and layer overrides</td></tr>
+      <tr><th scope="row">XSD</th><td>CEN repository, local copies, reduced variants</td><td>Pinned version in <code>NETEX_VERSION</code>, fetched in CI</td></tr>
+      <tr><th scope="row">Examples</th><td>Scattered across repositories and documents</td><td><code>examples/</code>, tagged with use cases and layer, validated in CI</td></tr>
+      <tr><th scope="row">Ontology and validation rules</th><td>Separate repositories, tool-specific configuration</td><td>Generated: Turtle, SHACL shapes per layer and use case</td></tr>
+      <tr><th scope="row">Code lists and codespaces</th><td>National registers</td><td><code>layers/&lt;id&gt;/codelists/</code></td></tr>
+      <tr><th scope="row">Questions and answers</th><td>Mailing lists, national helpdesks</td><td>NAPCORE Helpdesk, linking into the documentation</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2>Repository structure</h2>
+  <pre class="tree">netex-profile/
+├── CLAUDE.md, SOURCES.md, CONTRIBUTING.md
+├── NETEX_VERSION                       <span class="cm"># e.g. v2.0, pinned</span>
+├── usecases/
+│   ├── planned-timetable.yaml          <span class="cm"># id, title, tier, actors, guides</span>
+│   └── …
+├── core/
+│   ├── objects/ServiceJourney.md       <span class="cm"># shared description and usage notes</span>
+│   ├── requirements/ServiceJourney.yaml <span class="cm"># element × use case → cardinality</span>
+│   └── guides/                         <span class="cm"># cross-object guides: timetable, calendar, stops</span>
+├── layers/
+│   ├── nordic/
+│   │   ├── layer.yaml                  <span class="cm"># inherits: core, maintainers, languages</span>
+│   │   ├── overrides/ServiceJourney.yaml
+│   │   └── objects/ServiceJourney.md   <span class="cm"># only text that differs, shown as a callout</span>
+│   ├── no/  se/  fi/  dk/
+│   └── ch/
+│       ├── layer.yaml                  <span class="cm"># inherits: core</span>
+│       ├── overrides/
+│       └── codelists/
+├── examples/
+│   └── ServiceJourney/minimal.xml      <span class="cm"># header: usecases, layer</span>
+├── build/                              <span class="cm"># scripts; generated output is not committed</span>
+└── .github/
+    ├── CODEOWNERS                      <span class="cm"># layers/ch/ → Swiss maintainers, core/ → editors</span>
+    └── workflows/validate-and-build.yml</pre>
+</section>
+
+<section class="two">
+  <div><h3 class="sub">Shared requirement</h3><pre class="tree">object: ServiceJourney
+elements:
+  JourneyPatternRef/@ref:
+    planned-timetable: "1..1"
+    realtime-linking:  "1..1"
+  dayTypes/DayTypeRef/@ref:
+    planned-timetable: "0..n"
+    calendar:          "1..n"
+  BlockRef/@ref:
+    vehicle-scheduling: "1..1"</pre></div>
+  <div><h3 class="sub">Country override</h3><pre class="tree">layer: ch
+inherits: core
+objects:
+  ServiceJourney:
+    BlockRef/@ref:
+      status: stricter
+      cardinality: "1..1"
+      reason: "Required for rail"
+    PrivateCode:
+      status: extension</pre></div>
+</section>
+
+<section>
+  <h2>Override vocabulary</h2>
+  <div class="tblwrap"><table class="cmp-t">
+    <thead><tr><th>Status</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td><code>stricter</code></td><td>The element is required, or more limited, in this layer</td></tr>
+      <tr><td><code>looser</code></td><td>The layer accepts something the shared profile does not</td></tr>
+      <tr><td><code>not-used</code></td><td>The layer does not use this element</td></tr>
+      <tr><td><code>extension</code></td><td>Used only in this layer, and a candidate for the shared profile</td></tr>
+      <tr><td><code>unknown</code></td><td>Not mapped yet. The default for countries during the transition</td></tr>
+    </tbody>
+  </table></div>
+  <p>Anything not listed is the same as the parent layer. This keeps layers short and makes the differences between any two countries easy to compute.</p>
+</section>
+
+<section>
+  <h2>Build and outputs</h2>
+  <div class="flow">
+    <div class="step"><span class="k">Check</span><h4>Validate</h4><p>Examples against the pinned XSD. Paths in requirements and overrides must exist in the XSD.</p></div>
+    <div class="step"><span class="k">Merge</span><h4>Resolve layers</h4><p>Core, then group layer, then country layer, for each country.</p></div>
+    <div class="step"><span class="k">Generate</span><h4>Rules</h4><p>SHACL shapes per country and use case. Examples are checked against their own layer's shapes.</p></div>
+    <div class="step"><span class="k">Publish</span><h4>Outputs</h4><p>Website, <code>profile-index.json</code> for the Helpdesk, difference reports, changelog.</p></div>
+  </div>
+  <ul class="plain" style="margin-top:14px">
+    <li><b>Website:</b> one site, with filters for country and use case, as in the Explorer tab.</li>
+    <li><b>Validation rules:</b> one rule set per country and use case, usable by any SHACL tool, so national validators can share the same rules.</li>
+    <li><b>Difference report:</b> for any two layers, e.g. <code>nordic</code> against <code>ch</code>. This is the main working document for the board.</li>
+    <li><b>Helpdesk index:</b> a JSON file the NAPCORE Helpdesk reads to render the same filters in its own interface.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Versions and change control</h2>
+  <ul class="plain">
+    <li>The shared profile has its own version number. Breaking changes raise the major version.</li>
+    <li>Each layer states which shared profile version it builds on, so a country can adopt a new version on its own schedule.</li>
+    <li>The NeTEx version is pinned. Moving to a new NeTEx release (for example v2.1, once published) is a board decision.</li>
+    <li>Pull requests are labelled <code>core</code> or <code>layer:&lt;id&gt;</code>. CODEOWNERS routes them to the right reviewers, and <code>core</code> changes wait for board approval.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Migration plan</h2>
+  <ol class="road">
+    <li><b>Import the Nordic material.</b> A script reads the Nordic ontology, which already tags every class with a profile scope. Classes marked as part of the common Nordic profile become proposed core content. Implementer-specific extensions go into that country's layer. Classes proposed for Nordic harmonisation become open proposals.</li>
+    <li><b>Split text from tables.</b> Object descriptions move to <code>core/objects/</code>. Element tables are regenerated from the requirement files, so they can't drift apart from the rules.</li>
+    <li><b>Map Switzerland.</b> The Swiss team records its differences in <code>layers/ch/</code>, starting from <code>unknown</code>. The difference report shows what is truly Swiss and what should change in the shared profile.</li>
+    <li><b>Tag examples by use case.</b> Existing examples get use case and layer tags; gaps are listed in CI as missing examples.</li>
+    <li><b>Link to the Helpdesk.</b> The Helpdesk reads the published index; national sites can redirect to the shared documentation.</li>
+  </ol>
+</section>
+
+<section>
+  <h2>Open technical questions</h2>
+  <ol class="qlist">
+    <li>Does the Helpdesk read structured JSON, or should it embed the generated pages?</li>
+    <li>Do we generate SHACL only, or also configuration for validators already in use nationally?</li>
+    <li>How do layers handle languages? English as the shared language, with optional translations per layer?</li>
+    <li>Where are code lists owned: in the layer, or referenced from national registers?</li>
+    <li>How should SIRI profile documentation join the same structure?</li>
+  </ol>
+</section>
+</div>
+
+
+<footer class="wrap">Sources: <a href="https://github.com/TransmodelEcosystem/NeTEx">TransmodelEcosystem/NeTEx</a> (XSD), <a href="https://github.com/entur/nordic-netex-documentation">entur/nordic-netex-documentation</a> (descriptions, examples), <a href="https://github.com/entur/nordic-netex-ontology">entur/nordic-netex-ontology</a> (profile scope, Transmodel alignment, SIRI links). Data file: <code>data/profile-index.json</code>, version 0.1-demo.</footer>
+</div>
+
+<script>
+const S={data:null,uc:new Set(["planned-timetable"]),cc:new Set(["nordic"]),show:new Set(["doc","examples","xsd","ontology"])};
+const SHOW=[["doc","Documentation"],["examples","Examples"],["xsd","XSD"],["ontology","Ontology"]];
+const FRAME_ORDER=["ResourceFrame","SiteFrame","ServiceFrame","ServiceCalendarFrame","TimetableFrame","VehicleScheduleFrame","(other)"];
+const FRAME_NOTE={ResourceFrame:"Organisations, vehicle types and rolling stock",SiteFrame:"Stop places, parking and places",ServiceFrame:"Network, lines, routes and stop sequences",ServiceCalendarFrame:"Day types and operating days",TimetableFrame:"Journeys, passing times and interchanges",VehicleScheduleFrame:"Blocks and vehicle duties","(other)":"Used inside other objects"};
+const PARENT={Quay:"SiteFrame",SanitaryEquipment:"SiteFrame",WaitingRoomEquipment:"SiteFrame",Network:"ServiceFrame"};
+const el=(t,a={},...c)=>{const e=document.createElement(t);for(const[k,v]of Object.entries(a)){if(k==="class")e.className=v;else if(k==="html")e.innerHTML=v;else if(k.startsWith("on"))e.addEventListener(k.slice(2),v);else e.setAttribute(k,v)}c.flat().forEach(x=>x!=null&&e.append(x.nodeType?x:document.createTextNode(x)));return e};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const noEmoji=s=>String(s||"").replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}️‍]/gu,"").replace(/\s{2,}/g," ").trim();
+function md(s){s=noEmoji(s);const lines=s.split(/\n/);let out="",inList=false;
+  for(let l of lines){l=l.trim();if(!l)continue;let h=esc(l).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/`([^`]+)`/g,"<code>$1</code>").replace(/\*(.+?)\*/g,"<i>$1</i>").replace(/\[([^\]]+)\]\(([^)]+)\)/g,"$1");
+    if(/^[-*] /.test(l)){if(!inList){out+="<ul>";inList=true}out+="<li>"+h.replace(/^[-*] /,"")+"</li>"}else{if(inList){out+="</ul>";inList=false}out+="<p>"+h+"</p>"}}
+  return out+(inList?"</ul>":"")}
+function hl(x){return String(x).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c])).replace(/(&lt;!--[\s\S]*?--&gt;)/g,'<span class="c">$1</span>')
+  .replace(/(&lt;\/?)([\w:.-]+)([^&]*?)(\/?&gt;)/g,(m,a,t,r,b)=>{if(m.includes('class="c"'))return m;
+    r=r.replace(/([\w:.-]+)="([^"]*)"/g,'<span class="a">$1</span>=<span class="v">"$2"</span>');return a+'<span class="t">'+t+'</span>'+r+b})}
+const trim=t=>t.length>260?t.slice(0,t.lastIndexOf(" ",250))+" …":t;
+const ghDoc=f=>"https://github.com/entur/nordic-netex-documentation/blob/master/"+f;
+const ghXsd=f=>"https://github.com/TransmodelEcosystem/NeTEx/blob/master/"+f;
+
+function buildFilters(){
+  const d=S.data,list=document.getElementById("uc-list");list.innerHTML="";
+  for(const[tier,label]of[["core","Core: MMTIS requirements"],["extended","Extended modules, for discussion"]]){
+    list.append(el("div",{class:"tierlabel"},label));
+    d.usecases.filter(u=>u.tier===tier).forEach(u=>{
+      const cb=el("input",{type:"checkbox",id:"uc-"+u.id});cb.checked=S.uc.has(u.id);
+      cb.addEventListener("change",()=>{cb.checked?S.uc.add(u.id):S.uc.delete(u.id);render()});
+      list.append(el("label",{class:"check",for:"uc-"+u.id},cb,el("span",{},u.title),el("span",{class:"n"},String(u.objects.length))))})}
+  const cl=document.getElementById("country-list");cl.innerHTML="";
+  d.countries.forEach(c=>{const cb=el("input",{type:"checkbox",id:"cc-"+c.id});cb.checked=S.cc.has(c.id);
+    cb.addEventListener("change",()=>{cb.checked?S.cc.add(c.id):S.cc.delete(c.id);render()});
+    cl.append(el("label",{class:"chip",for:"cc-"+c.id,title:c.note},cb,el("span",{},el("i",{class:"dot "+c.status}),c.label)))});
+  const sl=document.getElementById("show-list");sl.innerHTML="";
+  SHOW.forEach(([k,l])=>{const cb=el("input",{type:"checkbox",id:"sh-"+k});cb.checked=S.show.has(k);
+    cb.addEventListener("change",()=>{cb.checked?S.show.add(k):S.show.delete(k);render()});sl.append(el("label",{class:"chip",for:"sh-"+k},cb,el("span",{},l)))});
+}
+document.getElementById("uc-all").addEventListener("click",()=>{const all=S.uc.size===S.data.usecases.length;S.uc=new Set(all?[]:S.data.usecases.map(u=>u.id));document.getElementById("uc-all").textContent=all?"All":"None";buildFilters();render()});
+
+function render(){
+  const d=S.data,R=document.getElementById("results");R.innerHTML="";
+  const ucs=d.usecases.filter(u=>S.uc.has(u.id));
+  if(!ucs.length){R.append(el("div",{class:"empty"},"Select one or more use cases to see the relevant parts of the profile."));return}
+  const objUc={};ucs.forEach(u=>u.objects.forEach(o=>(objUc[o]=objUc[o]||[]).push(u)));
+  const names=Object.keys(objUc);
+  const byFrame={};names.forEach(n=>{const o=d.objects[n];const f=(o.frames&&o.frames[0])||PARENT[n]||"(other)";(byFrame[f]=byFrame[f]||[]).push(n)});
+  const exCount=names.reduce((a,n)=>a+(d.objects[n].examples||[]).length,0);
+  const guides=[...new Set(ucs.flatMap(u=>u.guides))];
+  R.append(el("div",{class:"summary"},
+    el("span",{},el("b",{},String(ucs.length)),"use cases"),el("span",{},el("b",{},String(names.length)),"objects"),
+    el("span",{},el("b",{},String(Object.keys(byFrame).filter(f=>f!=="(other)").length)),"frames"),
+    el("span",{},el("b",{},String(exCount)),"examples"),el("span",{},el("b",{},String(guides.length)),"guides")));
+  R.append(el("section",{},el("h2",{},"Selected use cases"),el("div",{class:"uc-grid"},ucs.map(u=>el("article",{class:"uc"},
+    el("span",{class:"tier "+u.tier},u.tier==="core"?"Core":"Extended"),el("h4",{},u.title),el("p",{},u.summary),el("div",{class:"actors"},"Actors: "+u.actors.join(", ")))))));
+  if(guides.length&&S.show.has("doc"))R.append(el("section",{},el("h2",{},"Guides"),el("div",{class:"guides"},guides.map(g=>{const G=d.guides[g];
+    return el("div",{class:"guide"},el("h4",{},noEmoji(G.title)),el("div",{html:md(trim(G.intro.split(/\n/)[0]))}),el("a",{href:ghDoc(G.file),target:"_blank",rel:"noopener"},"Read the guide"))}))));
+  const sec=el("section",{},el("h2",{},"Objects by frame"));
+  FRAME_ORDER.filter(f=>byFrame[f]).forEach((f,fi)=>{
+    const fr=el("div",{class:"frame"},el("div",{class:"frame-h"},el("h3",{},f==="(other)"?"Nested objects":f),el("span",{},FRAME_NOTE[f]||"")));
+    byFrame[f].forEach((n,i)=>fr.append(objCard(n,objUc[n],fi===0&&i===0)));sec.append(fr)});
+  R.append(sec);
+}
+
+function objCard(n,ucs,open){
+  const o=S.data.objects[n];
+  const det=el("details",{class:"obj"});if(open)det.open=true;
+  det.append(el("summary",{},el("span",{class:"oname"},n),el("span",{class:"ucbadges"},ucs.map(u=>el("span",{class:"ucb"},u.title)))));
+  const body=el("div",{class:"obody"});det.append(body);
+  const tabs=[];if(S.show.has("doc"))tabs.push(["doc","Description"]);
+  tabs.push(["profile","Profile and national mapping"]);
+  if(S.show.has("examples"))tabs.push(["examples","Examples ("+(o.examples||[]).length+")"]);
+  if(S.show.has("xsd"))tabs.push(["xsd","XSD"]);if(S.show.has("ontology"))tabs.push(["ontology","Ontology"]);
+  const bar=el("div",{class:"ptabs",role:"tablist"}),pane=el("div",{class:"pane"});
+  const show=k=>{[...bar.children].forEach(b=>b.setAttribute("aria-selected",b.dataset.k===k));pane.innerHTML="";pane.append(...PANES[k](n,o).filter(Boolean))};
+  tabs.forEach(([k,l])=>bar.append(el("button",{role:"tab","data-k":k,type:"button",onclick:()=>show(k)},l)));
+  body.append(bar,pane);show(tabs[0][0]);return det;
+}
+const PANES={
+ doc:(n,o)=>[el("div",{html:md(o.purpose||"No description yet.")}),
+   o.notes?el("h5",{},"Usage notes"):null,o.notes?el("div",{html:md(o.notes)}):null,
+   o.doc?el("div",{class:"src"},"Source: ",el("a",{href:ghDoc(o.doc),target:"_blank",rel:"noopener"},o.doc)):null],
+ profile:(n,o)=>{const out=[el("div",{class:"eu-box"},el("h5",{},"Shared profile"),el("p",{},"Applies to every participating country. Requirements for "+n+" are to be agreed by the change control board, starting from the Nordic baseline below."))];
+   const cs=S.data.countries.filter(c=>S.cc.has(c.id));
+   if(!cs.length)out.push(el("p",{class:"src"},"Select a national profile in the left column to compare."));
+   const g=el("div",{class:"cmp"});cs.forEach(c=>{
+     const card=el("div",{class:"cmpcard"},el("header",{},el("b",{},c.label),el("span",{class:"mono src"},c.codes),
+       el("span",{class:"state "+c.status},c.status==="mapped"?"Mapped":c.status==="link"?"Documentation linked":"Not mapped")));
+     if(c.id==="nordic"){
+       if(o.nordicScope){card.append(el("p",{},"Profile scope: ",el("code",{},"profile:"+o.nordicScope)," (part of the common Nordic profile)."))}
+       else card.append(el("p",{},"No profile scope recorded in the Nordic ontology baseline for this class."));
+       if(o.members&&o.members.length){card.append(el("div",{class:"tblwrap"},el("table",{},el("thead",{},el("tr",{},el("th",{},"Element"),el("th",{},"Cardinality"))),
+         el("tbody",{},o.members.map(([e,c])=>el("tr",{},el("td",{class:"mono"},e),el("td",{class:"mono"},c)))))))}
+       card.append(el("div",{class:"src"},"Source: netex-nordic-baseline.ttl in ",el("a",{href:c.source,target:"_blank",rel:"noopener"},"Nordic documentation and ontology")));
+     }else{card.append(el("p",{},c.note));if(c.source)card.append(el("a",{href:c.source,target:"_blank",rel:"noopener"},"National documentation"))}
+     g.append(card)});out.push(g);return out},
+ examples:(n,o)=>{const ex=o.examples||[];if(!ex.length)return[el("p",{},"No example yet for "+n+". Examples are added as XML files and validated against the NeTEx XSD in CI.")];
+   const pre=el("pre",{class:"xml"}),sel=el("div",{class:"exsel"}),src=el("div",{class:"src"});
+   const pick=i=>{[...sel.children].forEach((b,j)=>b.setAttribute("aria-pressed",i===j));pre.innerHTML=hl(ex[i].xml.trim());src.innerHTML="";src.append("Source: Nordic documentation, ",el("a",{href:ghDoc(ex[i].file),target:"_blank",rel:"noopener"},ex[i].file))};
+   ex.forEach((e,i)=>sel.append(el("button",{type:"button",onclick:()=>pick(i)},e.file.split("/").pop().replace(/^Example_|\.xml$/g,""))));
+   const out=[ex.length>1?sel:null,el("div",{class:"tblwrap"},pre),src];pick(0);return out},
+ xsd:(n,o)=>[el("dl",{class:"kv"},el("dt",{},"Element"),el("dd",{},el("code",{},"<"+n+">")),
+   el("dt",{},"Defined in"),el("dd",{},o.xsd?el("a",{href:ghXsd(o.xsd),target:"_blank",rel:"noopener"},el("code",{},o.xsd)):"Not found"),
+   el("dt",{},"Schema"),el("dd",{},"CEN NeTEx, TransmodelEcosystem/NeTEx")),
+   el("p",{class:"src"},"In a full setup, every example on this page is validated against this schema in CI, and the profile rules on top of the XSD are checked with SHACL from the ontology.")],
+ ontology:(n,o)=>[el("dl",{class:"kv"},
+   el("dt",{},"NeTEx class"),el("dd",{},el("code",{},"netex:"+n)),
+   el("dt",{},"Transmodel concept"),el("dd",{},o.transmodel?el("a",{href:o.transmodel,target:"_blank",rel:"noopener"},el("code",{},o.transmodel.replace("https://w3id.org/transmodel/xmi/","tm:"))):"No alignment recorded"),
+   el("dt",{},"Frame"),el("dd",{},(o.frames&&o.frames.length)?o.frames.map(f=>"netex:"+f).join(", "):"Nested in another object"),
+   el("dt",{},"Referenced from SIRI"),el("dd",{},o.siri?o.siri.services.join(", ").replace(/_/g," ")+" ("+o.siri.via+")":"Not referenced"),
+   el("dt",{},"Nordic scope"),el("dd",{},o.nordicScope?el("code",{},"profile:"+o.nordicScope):"Not recorded")),
+   el("p",{class:"src"},"Sources: netex-transmodel-alignment.ttl, netex-siri-bridge.ttl, netex-nordic-model.ttl, netex-nordic-baseline.ttl")]
+};
+
+const VIEWS=["overview","explore","technical"];
+document.querySelectorAll("nav.tabs button").forEach(b=>b.addEventListener("click",()=>{location.hash=b.dataset.view;window.scrollTo(0,0)}));
+function route(){const h=location.hash.slice(1);const v=VIEWS.includes(h)?h:"overview";
+  VIEWS.forEach(x=>{document.getElementById("view-"+x).hidden=x!==v;document.getElementById("tab-"+x).setAttribute("aria-selected",x===v)})}
+window.addEventListener("hashchange",route);
+route();
+fetch("data/profile-index.json").then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{S.data=d;buildFilters();render()})
+ .catch(e=>{document.getElementById("results").innerHTML='<div class="empty">Could not load data/profile-index.json ('+esc(e.message)+'). Reload the page to try again.</div>'});
+</script>
+
+</body>
+</html>

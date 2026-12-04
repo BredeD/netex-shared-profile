@@ -1,0 +1,10 @@
+# Cloned trusted sources — each contributor runs scripts/sync_references.sh locally
+_references/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# macOS
+.DS_Store
